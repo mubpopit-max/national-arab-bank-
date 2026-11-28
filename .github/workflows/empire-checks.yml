@@ -27,7 +27,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Application and commerce schema smoke check
         run: |
-          python - <<'PY'
+          NAB_DATABASE=/tmp/empire-smoke.db python - <<'PY'
           import app
           rules = {rule.rule for rule in app.app.url_map.iter_rules()}
           assert "/store/" in rules
