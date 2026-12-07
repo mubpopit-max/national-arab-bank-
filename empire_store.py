@@ -200,7 +200,7 @@ def init_db():
     defaults = {
       "epc_price_sdg":"0", "epc_price_usdt_micros":"0", "epc_max_supply":"15000000",
       "fx_rate_mode":"manual", "fx_market_rate":"5600", "fx_manual_rate":"5600", "fx_buy_spread_bps":"0", "fx_sell_spread_bps":"0",
-      "platform_fee_bps":"300",
+      "platform_fee_bps":"0",
       "binance_id":os.getenv("EMPIRE_BINANCE_ID",""),
       "store_name":"برو ماستر", "market_fee_bps":"0",
       "topups_enabled":"0", "epc_sales_enabled":"0"
