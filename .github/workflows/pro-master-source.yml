@@ -7,6 +7,15 @@ on:
       - "HANDOVER_AR.md"
       - "README.md"
       - ".github/workflows/pro-master-source.yml"
+      - "app.py"
+      - "empire_store.py"
+      - "android/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "Dockerfile"
+      - "compose.yaml"
+      - ".env.example"
   workflow_dispatch:
 
 permissions:
