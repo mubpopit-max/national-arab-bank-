@@ -1,0 +1,34 @@
+services:
+  promaster:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: promaster:1.0.0
+    container_name: promaster
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8000"
+      PROMASTER_DATABASE: /data/promaster.db
+      PROMASTER_UPLOAD_FOLDER: /data/uploads
+      EMPIRE_IMAGE_DIR: /data/uploads/store
+      SESSION_COOKIE_SECURE: "1"
+    ports:
+      - "8000:8000"
+    volumes:
+      - promaster_data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5)"
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  promaster_data:
+    name: promaster_data
