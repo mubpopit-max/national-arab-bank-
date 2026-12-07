@@ -36,10 +36,9 @@ android {
             versionNameSuffix "-debug"
         }
         release {
-            if (!releaseStoreFile || !releaseStorePassword || !releaseKeyAlias || !releaseKeyPassword) {
-                throw new GradleException("PRO MASTER release signing is not configured. Supply the buyer's keystore environment variables.")
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                signingConfig signingConfigs.release
             }
-            signingConfig signingConfigs.release
             minifyEnabled false
         }
     }
@@ -55,5 +54,19 @@ android {
 
     lint {
         abortOnError true
+    }
+}
+
+tasks.register("verifyReleaseSigning") {
+    doLast {
+        if (!releaseStoreFile || !releaseStorePassword || !releaseKeyAlias || !releaseKeyPassword) {
+            throw new GradleException("PRO MASTER release signing is not configured. Supply the buyer's keystore environment variables.")
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        dependsOn("verifyReleaseSigning")
     }
 }
