@@ -1936,7 +1936,7 @@ def founder_panel():
                     "تمت إضافة الإيداع إلى محفظتك",
                     (
                         f"تم اعتماد إيداعك بقيمة {money(amount)} SDG "
-                        "وإضافته إلى محفظة الإمبراطورية إستوري."
+                        "وإضافته إلى محفظة برو ماستر."
                     ),
                     ledger_reference,
                 )
@@ -4169,7 +4169,7 @@ LOGIN_HTML = """
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#21113f">
-<title>تسجيل الدخول | الإمبراطورية إستوري</title>
+<title>تسجيل الدخول | برو ماستر</title>
 <style>
 :root{color-scheme:light;--ink:#241b39;--muted:#7b718d;--purple:#5b35a6;--purple2:#321d67;--gold:#d8b56a;--line:#e9e3f1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -4228,7 +4228,7 @@ input:focus{border-color:#16834f!important;box-shadow:0 0 0 4px rgba(22,131,79,.
 <main class="auth-wrap">
   <header class="brand">
     <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4 39 10v12c0 10-6 17-15 22C15 39 9 32 9 22V10z"/><path d="m16 26 5 5 11-14"/><path d="M18 12h12"/></svg></div>
-    <h1>الإمبراطورية إستوري</h1>
+    <h1>برو ماستر</h1>
     <p>عالمك الرقمي… في مكان واحد</p>
   </header>
   <section class="auth-card">
@@ -4261,7 +4261,7 @@ REGISTER_HTML = """
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#21113f">
-<title>إنشاء حساب | الإمبراطورية إستوري</title>
+<title>إنشاء حساب | برو ماستر</title>
 <style>
 :root{color-scheme:light;--ink:#241b39;--muted:#7b718d;--purple:#5b35a6;--gold:#d8b56a;--line:#e9e3f1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -4318,10 +4318,10 @@ input:focus{border-color:#16834f!important;box-shadow:0 0 0 4px rgba(22,131,79,.
 </head>
 <body>
 <main class="auth-wrap">
-  <header class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4 39 10v12c0 10-6 17-15 22C15 39 9 32 9 22V10z"/><path d="m16 26 5 5 11-14"/><path d="M18 12h12"/></svg></div><h1>الإمبراطورية إستوري</h1><p>خطوتك الأولى إلى عالمك الرقمي</p></header>
+  <header class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4 39 10v12c0 10-6 17-15 22C15 39 9 32 9 22V10z"/><path d="m16 26 5 5 11-14"/><path d="M18 12h12"/></svg></div><h1>برو ماستر</h1><p>خطوتك الأولى إلى عالمك الرقمي</p></header>
   <section class="auth-card">
     <h2 class="card-heading">أنشئ حسابك الجديد</h2>
-    <p class="card-subtitle">أكمل البيانات التالية لبدء استخدام خدمات الإمبراطورية.</p>
+    <p class="card-subtitle">أكمل البيانات التالية لبدء استخدام خدمات برو ماستر.</p>
     {% with messages = get_flashed_messages() %}
       {% if messages %}<div class="flash-list" role="alert" aria-live="polite">{% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}</div>{% endif %}
     {% endwith %}
@@ -4358,7 +4358,7 @@ content="width=device-width,initial-scale=1"
 >
 
 <title>
-الإمبراطورية إستوري - خدمات المتجر الرقمي
+برو ماستر - خدمات المتجر الرقمي
 </title>
 
 <style>
@@ -4463,7 +4463,7 @@ body {
 <div class="bank-header">
 
 <div class="logo-text">
-الإمبراطورية إستوري
+برو ماستر
 </div>
 
 <div class="menu-icons">
@@ -4696,7 +4696,7 @@ content="width=device-width,initial-scale=1"
 >
 
 <title>
-تفاصيل الحساب - الإمبراطورية إستوري
+تفاصيل الحساب - برو ماستر
 </title>
 
 <style>
@@ -4885,7 +4885,7 @@ class="action-btn"
 FUNDING_HTML = """
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f8fb">
-<title>تغذية الحساب | الإمبراطورية إستوري</title>
+<title>تغذية الحساب | برو ماستر</title>
 <style>
 :root{color-scheme:light;--ink:#18364b;--muted:#718496;--blue:#0876b9;--green:#16834f;--line:#e3ebf1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#f4f8fb;color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
@@ -4924,7 +4924,7 @@ input,select,textarea{min-width:0;max-width:100%;border-color:#d7e4d8!important;
 <header class="top-header"><h2>تغذية حسابي</h2><a href="/store/" class="back-btn">العودة للرئيسية</a></header>
 <main class="page">
 {% with messages = get_flashed_messages() %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
-<section class="hero"><small>EMPIRE E-STORY · ACCOUNT FUNDING</small><h1>أضف رصيداً إلى حسابك</h1><p>حوّل إلى حساب الاستقبال المعتمد، ثم أرسل بيانات العملية والإيصال للمراجعة.</p></section>
+<section class="hero"><small>PRO MASTER · ACCOUNT FUNDING</small><h1>أضف رصيداً إلى حسابك</h1><p>حوّل إلى حساب الاستقبال المعتمد، ثم أرسل بيانات العملية والإيصال للمراجعة.</p></section>
 <section class="card"><h2>اختر حساب الاستقبال</h2>
 {% if receive_accounts %}<label for="receiving_account_id">وسيلة الدفع والحساب</label><select id="receiving_account_id" required>{% for item in receive_accounts %}<option value="{{item['id']}}" data-label="{{item['label']}}" data-number="{{item['account_number']}}" data-provider="{{item['provider']}}">{{ {'FAWRY':'فوري','BANKAK':'بنكك','BRAVO':'برافو','BANK_TRANSFER':'تحويل بنكي'}[item['provider']] }} · {{item['label']}}</option>{% endfor %}</select>
 <div class="account-card"><div class="bank" id="receiveLabel">{{receive_accounts[0]['label']}}</div><div class="account-number"><strong id="receiveAccount" dir="ltr">{{receive_accounts[0]['account_number']}}</strong><button class="copy-btn" type="button" id="copyAccount">نسخ الرقم</button></div><small>حوّل إلى هذا الحساب فقط، ثم أرسل إثبات العملية.</small></div>
@@ -5622,7 +5622,7 @@ content="width=device-width,initial-scale=1"
 >
 
 <title>
-ديجيتال ستوري - الإمبراطورية إستوري
+ديجيتال ستوري - برو ماستر
 </title>
 
 <style>
@@ -6317,7 +6317,7 @@ content="width=device-width,initial-scale=1"
 >
 
 <title>
-{{ title }} - الإمبراطورية إستوري
+{{ title }} - برو ماستر
 </title>
 
 <style>
@@ -6396,7 +6396,7 @@ style="color:#666"
 >
 
 هذه الصفحة مخصصة لخدمات {{ title }}
-عبر الإمبراطورية إستوري.
+عبر برو ماستر.
 
 </p>
 
