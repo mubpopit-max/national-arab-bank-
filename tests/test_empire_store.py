@@ -315,7 +315,7 @@ class EmpireLedgerTests(unittest.TestCase):
             "password": "CI-only-password-123!",
         }, follow_redirects=True)
         self.assertEqual(response.status_code, 200)
-        self.assertIn("الإمبراطورية إستوري".encode(), response.data)
+        self.assertIn("PRO MASTER".encode(), response.data)
         self.assertEqual(client.get("/store/healthz").status_code, 200)
         manifest = client.get("/store/manifest.webmanifest")
         self.assertEqual(manifest.status_code, 200)
