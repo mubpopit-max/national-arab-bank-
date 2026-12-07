@@ -1,18 +1,31 @@
 services:
-  empire-estory:
-    build: .
+  pro-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pro-master:latest
+    container_name: pro-master
     restart: unless-stopped
+    init: true
     env_file:
       - .env
+    environment:
+      PORT: "8000"
+      PROMASTER_DATABASE: /data/promaster.db
+      PROMASTER_UPLOAD_FOLDER: /data/uploads
+      EMPIRE_IMAGE_DIR: /data/uploads/store
+      SESSION_COOKIE_SECURE: "1"
     ports:
       - "8000:8000"
     volumes:
-      - empire_data:/data
+      - pro_master_data:/data
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/store/healthz', timeout=5)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/store/healthz', timeout=4)"]
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 3
+      start_period: 30s
 
 volumes:
-  empire_data:
+  pro_master_data:
+    name: pro_master_data
