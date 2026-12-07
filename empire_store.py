@@ -587,7 +587,7 @@ def page(title,body,**ctx):
     shell="""<!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'>
     <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
     <meta name='theme-color' content='#f4f8fb'><link rel='manifest' href='/store/manifest.webmanifest'><link rel='apple-touch-icon' href='/store/icon.svg?v=4'>
-    <meta name='description' content='الإمبراطورية إستوري — وجهتك لشحن الألعاب والتجارة الرقمية.'>
+    <meta name='description' content='PRO MASTER — وجهتك لشحن الألعاب والتجارة الرقمية.'>
     <title>{{title}} | الإمبراطورية إستوري</title>
     
     <style>
@@ -761,7 +761,7 @@ input:focus,textarea:focus,select:focus{outline:3px solid rgba(20,132,78,.13);bo
 .admin-links a:focus-visible{outline:3px solid rgba(22,131,79,.28);outline-offset:3px}
 @media(max-width:420px){.trc-parties{grid-template-columns:1fr;gap:7px}.trc-arrow{transform:rotate(-90deg)}.trc-actions{grid-template-columns:1fr}.trc-actions>*{min-height:46px;font-size:13px}}
 @media print{.trc-actions{display:none!important}.transfer-receipt-clean{max-width:none;border:0;box-shadow:none}}
-</style></head><body><svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' style='position:absolute;width:0;height:0;overflow:hidden'><symbol id='i-wallet' viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='15' rx='3'/><path d='M3 9h18M16 14h2'/><path d='M6 5V4a2 2 0 0 1 2-2h10'/></symbol><symbol id='i-home' viewBox='0 0 24 24'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z'/></symbol><symbol id='i-store' viewBox='0 0 24 24'><path d='M3 9h18l-1.5-5h-15zM5 9v11h14V9M9 20v-6h6v6'/><path d='M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0'/></symbol><symbol id='i-transfer' viewBox='0 0 24 24'><path d='M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4'/></symbol><symbol id='i-coins' viewBox='0 0 24 24'><ellipse cx='9' cy='6' rx='6' ry='3'/><path d='M3 6v5c0 1.7 2.7 3 6 3s6-1.3 6-3V6M3 11v5c0 1.7 2.7 3 6 3 1.2 0 2.3-.2 3.3-.5M15 13c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3 2.7-3 6-3z'/></symbol><symbol id='i-user' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></symbol><symbol id='i-bell' viewBox='0 0 24 24'><path d='M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/></symbol><symbol id='i-game' viewBox='0 0 24 24'><path d='M6 8h12a4 4 0 0 1 3.8 5l-1.2 4a2 2 0 0 1-3.3 1l-2.3-2H9l-2.3 2a2 2 0 0 1-3.3-1l-1.2-4A4 4 0 0 1 6 8z'/><path d='M7 11v4m-2-2h4m7-1h.01M18 14h.01'/></symbol><symbol id='i-exchange' viewBox='0 0 24 24'><path d='M7 7h13m-4-4 4 4-4 4M17 17H4m4-4-4 4 4 4'/></symbol><symbol id='i-arrow-down' viewBox='0 0 24 24'><path d='M12 3v13m-5-5 5 5 5-5M4 21h16'/></symbol><symbol id='i-eye' viewBox='0 0 24 24'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></symbol><symbol id='i-eye-off' viewBox='0 0 24 24'><path d='m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8'/><path d='M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a9 9 0 0 0 3-.5'/></symbol><symbol id='i-pubg' viewBox='0 0 24 24'><path d='M4 5h16v14H4zM8 9h8M8 12h5M8 15h8'/><path d='M2 8V4h4M18 4h4v4M2 16v4h4M18 20h4v-4'/></symbol><symbol id='i-freefire' viewBox='0 0 24 24'><path d='M13 2c1 5-4 6-3 11 1-2 3-3 4-5 4 4 5 7 3 11a7 7 0 0 1-13-3c0-4 3-7 5-9 0 4 1 5 2 6 0-5 1-8 2-11z'/></symbol><symbol id='i-ml' viewBox='0 0 24 24'><path d='M3 18 8 6l4 7 4-7 5 12M6 18h12'/><path d='m8 6 4 2 4-2'/></symbol><symbol id='i-fortnite' viewBox='0 0 24 24'><path d='M5 3h14v18H5zM9 7h7M9 11h5M9 15h7'/><path d='M8 3v18'/></symbol></svg><header class='app-header'><a class='header-menu' href='/store/' aria-label='الرئيسية'><svg><use href='#i-home'/></svg></a><div class='header-brand'><div class='brand'>Empire E-Story</div><small>Digital Life .. Greater Sudan</small></div><a class='header-alert' href='/store/notifications' aria-label='الإشعارات'><svg><use href='#i-bell'/></svg></a><a class='header-avatar' href='/store/profile' aria-label='الملف الشخصي'><svg><use href='#i-user'/></svg></a></header><main>{% if request.endpoint == 'empire.home' %}<section class='wallet-top'><div class='wallet-card-icon'><svg aria-hidden='true'><use href='#i-wallet'/></svg></div><div class='wallet-balance'><div class='eyebrow'>رصيد المحفظة</div><div class='amount' id='sdgBalance' data-balance='{{wallet_sdg}}'>{{'{:,}'.format(wallet_sdg)}} <span>SDG</span></div><div class='currency'>الجنيه السوداني · أصولك الرقمية: {{'{:,}'.format(wallet_urc)}} URC</div></div><button class='balance-toggle' id='balanceToggle' type='button' aria-label='إخفاء الرصيد' aria-pressed='false'><svg aria-hidden='true'><use id='balanceEye' href='#i-eye'/></svg></button><div class='wallet-secure'><span>✓</span><small>محفظتك بأمان</small></div></section>{% endif %}<div class='page-content'>
+</style></head><body><svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' style='position:absolute;width:0;height:0;overflow:hidden'><symbol id='i-wallet' viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='15' rx='3'/><path d='M3 9h18M16 14h2'/><path d='M6 5V4a2 2 0 0 1 2-2h10'/></symbol><symbol id='i-home' viewBox='0 0 24 24'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z'/></symbol><symbol id='i-store' viewBox='0 0 24 24'><path d='M3 9h18l-1.5-5h-15zM5 9v11h14V9M9 20v-6h6v6'/><path d='M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0'/></symbol><symbol id='i-transfer' viewBox='0 0 24 24'><path d='M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4'/></symbol><symbol id='i-coins' viewBox='0 0 24 24'><ellipse cx='9' cy='6' rx='6' ry='3'/><path d='M3 6v5c0 1.7 2.7 3 6 3s6-1.3 6-3V6M3 11v5c0 1.7 2.7 3 6 3 1.2 0 2.3-.2 3.3-.5M15 13c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3 2.7-3 6-3z'/></symbol><symbol id='i-user' viewBox='0 0 24 24'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></symbol><symbol id='i-bell' viewBox='0 0 24 24'><path d='M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/></symbol><symbol id='i-game' viewBox='0 0 24 24'><path d='M6 8h12a4 4 0 0 1 3.8 5l-1.2 4a2 2 0 0 1-3.3 1l-2.3-2H9l-2.3 2a2 2 0 0 1-3.3-1l-1.2-4A4 4 0 0 1 6 8z'/><path d='M7 11v4m-2-2h4m7-1h.01M18 14h.01'/></symbol><symbol id='i-exchange' viewBox='0 0 24 24'><path d='M7 7h13m-4-4 4 4-4 4M17 17H4m4-4-4 4 4 4'/></symbol><symbol id='i-arrow-down' viewBox='0 0 24 24'><path d='M12 3v13m-5-5 5 5 5-5M4 21h16'/></symbol><symbol id='i-eye' viewBox='0 0 24 24'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></symbol><symbol id='i-eye-off' viewBox='0 0 24 24'><path d='m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8'/><path d='M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a9 9 0 0 0 3-.5'/></symbol><symbol id='i-pubg' viewBox='0 0 24 24'><path d='M4 5h16v14H4zM8 9h8M8 12h5M8 15h8'/><path d='M2 8V4h4M18 4h4v4M2 16v4h4M18 20h4v-4'/></symbol><symbol id='i-freefire' viewBox='0 0 24 24'><path d='M13 2c1 5-4 6-3 11 1-2 3-3 4-5 4 4 5 7 3 11a7 7 0 0 1-13-3c0-4 3-7 5-9 0 4 1 5 2 6 0-5 1-8 2-11z'/></symbol><symbol id='i-ml' viewBox='0 0 24 24'><path d='M3 18 8 6l4 7 4-7 5 12M6 18h12'/><path d='m8 6 4 2 4-2'/></symbol><symbol id='i-fortnite' viewBox='0 0 24 24'><path d='M5 3h14v18H5zM9 7h7M9 11h5M9 15h7'/><path d='M8 3v18'/></symbol></svg><header class='app-header'><a class='header-menu' href='/store/' aria-label='الرئيسية'><svg><use href='#i-home'/></svg></a><div class='header-brand'><div class='brand'>PRO MASTER</div><small>Digital Life .. Greater Sudan</small></div><a class='header-alert' href='/store/notifications' aria-label='الإشعارات'><svg><use href='#i-bell'/></svg></a><a class='header-avatar' href='/store/profile' aria-label='الملف الشخصي'><svg><use href='#i-user'/></svg></a></header><main>{% if request.endpoint == 'empire.home' %}<section class='wallet-top'><div class='wallet-card-icon'><svg aria-hidden='true'><use href='#i-wallet'/></svg></div><div class='wallet-balance'><div class='eyebrow'>رصيد المحفظة</div><div class='amount' id='sdgBalance' data-balance='{{wallet_sdg}}'>{{'{:,}'.format(wallet_sdg)}} <span>SDG</span></div><div class='currency'>الجنيه السوداني · أصولك الرقمية: {{'{:,}'.format(wallet_urc)}} URC</div></div><button class='balance-toggle' id='balanceToggle' type='button' aria-label='إخفاء الرصيد' aria-pressed='false'><svg aria-hidden='true'><use id='balanceEye' href='#i-eye'/></svg></button><div class='wallet-secure'><span>✓</span><small>محفظتك بأمان</small></div></section>{% endif %}<div class='page-content'>
     {% with ms=get_flashed_messages() %}{% for m in ms %}<p class='flash'>{{m}}</p>{% endfor %}{% endwith %}
     {{body|safe}}<footer><a href='/account'>حسابي</a> · <a href='/logout'>تسجيل الخروج</a><span style='float:left'>الإمبراطورية إستوري ©</span></footer></div></main><nav class='app-bottom' aria-label='التنقل الرئيسي'><a href='/store/'><span class='ico'><svg><use href='#i-home'/></svg></span>الرئيسية</a><a href='/store/marketplace'><span class='ico'><svg><use href='#i-store'/></svg></span>المتجر</a><a href='/store/transfer-epc'><span class='ico'><svg><use href='#i-transfer'/></svg></span>التحويلات</a><a href='/store/history'><span class='ico'><svg><use href='#i-bell'/></svg></span>المعاملات</a><a href='/store/wallet'><span class='ico'><svg><use href='#i-coins'/></svg></span>محفظتي</a><a href='/store/profile'><span class='ico'><svg><use href='#i-user'/></svg></span>حسابي</a></nav><script>
 (function(){
@@ -1228,13 +1228,13 @@ def mark_ice_code_copied(code_id):
 def healthz():
     try:
         db().execute("SELECT 1").fetchone()
-        return {"status":"ok","service":"empire-estory"},200
+        return {"status":"ok","service":"pro-master"},200
     except Exception:
         return {"status":"unavailable"},503
 
 @empire_bp.get("/manifest.webmanifest")
 def manifest():
-    return {"name":"الإمبراطورية إستوري","short_name":"Empire E-Story","start_url":"/store/","display":"standalone",
+    return {"name":"PRO MASTER","short_name":"PRO MASTER","start_url":"/store/","display":"standalone",
             "background_color":"#090909","theme_color":"#0b0b0b","lang":"ar","dir":"rtl",
             "icons":[{"src":"/store/icon.svg?v=4","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]},200,{"Content-Type":"application/manifest+json"}
 
@@ -1292,48 +1292,36 @@ def offline():
 @login_required
 def home():
     u=user()
-    contacts=db().execute("SELECT email,phone FROM users WHERE username=?",(u["username"],)).fetchone()
-    if contacts and (not contacts["email"] or not contacts["phone"]):
-        reminder_ref="PROFILE-CONTACT-"+u["username"]
-        if not db().execute("SELECT 1 FROM notifications WHERE username=? AND reference=?",(u["username"],reminder_ref)).fetchone():
-            db().execute("INSERT INTO notifications(username,title,message,reference,is_read,created_at) VALUES(?,?,?,?,0,?)",
-                (u["username"],"أكمل بيانات ملفك الشخصي","أضف بريدك الإلكتروني ورقم هاتفك من الملف الشخصي، ثم أرسل البيانات للمراجعة حتى نتمكن من اعتماد حالة حسابك.",reminder_ref,now()))
-    rows=db().execute("SELECT * FROM es_ledger WHERE account=? ORDER BY id DESC LIMIT 4",("user:"+u["username"],)).fetchall()
-    body=render_template_string("""<section class="home-services"><div class="section-heading"><div><span class="section-kicker">خدمات الإمبراطورية</span><h2>ماذا تريد أن تفعل اليوم؟</h2></div><span class="sudan-mark">🇸🇩</span></div>
-    <div class="service-grid">
-    <a class="service-card" href="/store/marketplace"><i class="service-icon store"><svg><use href="#i-store"/></svg></i><strong>المتجر</strong></a>
-    <a class="service-card" href="/store/accounts"><i class="service-icon accounts"><svg><use href="#i-user"/></svg></i><strong>بيع وشراء الحسابات</strong></a>
-    <a class="service-card" href="/store/transfer-epc"><i class="service-icon transfer"><svg><use href="#i-transfer"/></svg></i><strong>التحويلات</strong></a>
-    <a class="service-card" href="/store/wallet"><i class="service-icon coins"><svg><use href="#i-coins"/></svg></i><strong>عملاتي</strong></a>
-    <a class="service-card" href="/account/funding"><i class="service-icon funding"><svg><use href="#i-arrow-down"/></svg></i><strong>تغذية حسابي</strong></a>
-    <a class="service-card" href="/store/profile"><i class="service-icon profile"><svg><use href="#i-user"/></svg></i><strong>ملفي الشخصي</strong></a>
-    <a class="service-card" href="/store/topups"><i class="service-icon games"><svg><use href="#i-game"/></svg></i><strong>الألعاب</strong></a>
-    <a class="service-card" href="/store/phone-topup"><i class="service-icon games"><svg><use href="#i-game"/></svg></i><strong>شحن رصيد الهاتف</strong></a>
-    <a class="service-card" href="/store/exchange"><i class="service-icon exchange"><svg><use href="#i-exchange"/></svg></i><strong>تحويل العملة</strong></a>
-    <a class="service-card" href="/store/history"><i class="service-icon funding"><svg><use href="#i-bell"/></svg></i><strong>المعاملات السابقة</strong></a>
-    <a class="service-card" href="/store/withdrawal"><i class="service-icon withdraw"><svg><use href="#i-arrow-down"/></svg></i><strong>السحب</strong></a>
-    <a class="service-card" href="/store/agents"><i class="service-icon agents"><svg><use href="#i-user"/></svg></i><strong>الوكلاء</strong></a>
-    <a class="service-card loyalty-service" href="/store/loyalty"><i class="service-icon loyalty"><span>★</span></i><strong>نقاط الولاء</strong></a>
-    <a class="service-card loyalty-service" href="/store/ice-empire"><i class="service-icon loyalty"><span>❄</span></i><strong>آيس ستوري · عميل مميز</strong></a></div></section>
-    <section class="national-banner"><div class="banner-copy"><span>معاً نبني السودان الرقمي</span><strong>خدمات متكاملة .. أمان وثقة</strong></div><div class="banner-flag" aria-label="علم السودان"><i></i><i></i><i></i><b></b></div><div class="banner-crown">♛</div></section>
-    <section class="panel recent-panel"><div class="section-heading"><div><span class="section-kicker">حسابك أولاً</span><h2>آخر العمليات</h2></div><a class="view-all" href="/store/wallet">عرض الكل ←</a></div>
-    {% for x in rows %}<div class="transaction-row"><span class="transaction-symbol">{{'↗' if x['delta'] < 0 else '↙'}}</span><div class="transaction-info"><b>{{x['memo']}}</b><small>{{x['created_at'][:16]}}</small></div><b class="transaction-value {{'out' if x['delta'] < 0 else 'in'}}" dir="ltr">{{'+' if x['delta'] > 0 else ''}}{{'{:,}'.format(x['delta'])}} {{x['currency']}}</b></div>{% else %}<div class="empty-state">ستظهر هنا آخر حركات محفظتك.</div>{% endfor %}</section>
-    {% if is_founder %}<section class="panel founder-shortcut"><h2>مركز المؤسس</h2><p>إدارة شاملة للمنصة والحسابات والأصول.</p><a class="btn" href="/store/admin">فتح لوحة تحكم المؤسس</a></section>{% endif %}""",rows=rows,is_founder=u["role"]=="founder")
+    current_balance=balance(u["username"],"SDG")
+    recent=db().execute("""SELECT t.reference,t.status,t.amount_sdg,t.created_at,p.game,p.title
+      FROM es_topup_orders t JOIN es_products p ON p.id=t.product_id
+      WHERE t.buyer=? ORDER BY t.id DESC LIMIT 5""",(u["username"],)).fetchall()
+    body=render_template_string("""<section class='hero'><div><span class='hero-kicker'>PRO MASTER · SUDAN</span><h1>متجر شحن الألعاب</h1><p>اشحن ألعابك المفضلة بسهولة، وتابع طلباتك من مكان واحد.</p><span class='tag'>الدفع بالجنيه السوداني SDG</span></div></section>
+      <section class='panel'><div class='section-heading'><div><span class='section-kicker'>محفظتك</span><h2>رصيدك المتاح</h2></div></div><strong class='game-price'>{{'{:,}'.format(current_balance)}} SDG</strong>
+      <div class='grid'><a class='btn' href='/account/funding'>إضافة رصيد</a><a class='btn secondary' href='/store/wallet'>تفاصيل المحفظة</a></div></section>
+      <section class='home-services'><div class='section-heading'><div><span class='section-kicker'>PRO MASTER</span><h2>الخدمات</h2></div><span class='sudan-mark'>🇸🇩</span></div><div class='service-grid'>
+      <a class='service-card' href='/store/topups'><i class='service-icon games'><svg><use href='#i-game'/></svg></i><strong>شحن الألعاب</strong></a>
+      <a class='service-card' href='/store/orders'><i class='service-icon store'><svg><use href='#i-store'/></svg></i><strong>طلباتي</strong></a>
+      <a class='service-card' href='/account/funding'><i class='service-icon funding'><svg><use href='#i-arrow-down'/></svg></i><strong>إضافة رصيد</strong></a>
+      <a class='service-card' href='/store/notifications'><i class='service-icon profile'><svg><use href='#i-bell'/></svg></i><strong>الإشعارات</strong></a>
+      <a class='service-card' href='/store/profile'><i class='service-icon profile'><svg><use href='#i-user'/></svg></i><strong>ملفي الشخصي</strong></a>
+      </div></section>
+      <section class='panel'><h2>آخر طلبات الشحن</h2>{% for x in recent %}<article class='transaction-row'><div class='transaction-info'><b>{{x['game']}} · {{x['title']}}</b><small>{{x['reference']}} · {{x['created_at'][:16]}}</small></div><b>{{'{:,}'.format(x['amount_sdg'])}} SDG</b></article>{% else %}<div class='empty-state'>لم تنشئ طلبات شحن بعد.</div>{% endfor %}<a class='btn secondary' href='/store/orders'>عرض كل الطلبات</a></section>
+      {% if is_founder %}<section class='panel founder-shortcut'><h2>إدارة المتجر</h2><p>إدارة الألعاب والباقات والأسعار ووسائل الدفع وطلبات العملاء.</p><a class='btn' href='/store/admin'>فتح لوحة المالك</a></section>{% endif %}""",current_balance=current_balance,recent=recent,is_founder=u["role"]=="founder")
     return page("الرئيسية",body)
-
 
 @empire_bp.get("/wallet")
 @login_required
 def wallet():
-    u=user(); ensure_wallet(u["username"],"SDG"); ensure_wallet(u["username"],"URC")
-    body=render_template_string("""<section class='panel'><h1>المحفظة التجارية</h1>
-    <div class='grid'><article class='panel'><small>رصيد SDG</small><h2>{{'{:,}'.format(sdg)}}</h2></article>
-    <article class='panel'><small>رصيد URC</small><h2>{{'{:,}'.format(epc)}}</h2></article></div>
-    <a class='btn' href='/store/deposit'>طلب إيداع SDG</a> <a class='btn' href='/store/withdrawal'>طلب سحب SDG</a> <a class='btn' href='/store/buy-epc'>شراء URC</a> <a class='btn' href='/store/transfer-epc'>تحويل URC</a> <a class='btn' href='/store/payment/reference'>ربط تحويل Binance</a>
-    </section>
-    <section class='panel'><h2>آخر القيود</h2>{% for x in rows %}<p>{{x['created_at']}} · {{x['memo']}} · {{x['delta']}} {{x['currency']}}</p>{% else %}<p>لا توجد عمليات.</p>{% endfor %}</section>""",
-      sdg=balance(u["username"],"SDG"),epc=balance(u["username"],"URC"),
-      rows=db().execute("SELECT * FROM es_ledger WHERE account=? ORDER BY id DESC LIMIT 30",("user:"+u["username"],)).fetchall())
+    u=user()
+    current_balance=balance(u["username"],"SDG")
+    rows=db().execute("""SELECT reference,memo,delta,currency,created_at FROM es_ledger
+      WHERE account=? AND currency='SDG' ORDER BY id DESC LIMIT 30""",("user:"+u["username"],)).fetchall()
+    body=render_template_string("""<section class='panel'><span class='tag'>PRO MASTER · المحفظة</span><h1>محفظة الجنيه السوداني</h1>
+      <strong class='game-price'>{{'{:,}'.format(current_balance)}} SDG</strong>
+      <p>تُستخدم المحفظة لدفع طلبات شحن الألعاب بعد اعتماد الإيداع من الإدارة.</p>
+      <div class='grid'><a class='btn' href='/account/funding'>إضافة رصيد</a><a class='btn secondary' href='/store/orders'>طلباتي</a></div></section>
+      <section class='panel'><h2>سجل المحفظة</h2>{% for x in rows %}<article class='transaction-row'><div class='transaction-info'><b>{{x['memo']}}</b><small>{{x['created_at'][:16]}} · {{x['reference']}}</small></div><b class='transaction-value {{'in' if x['delta']>0 else 'out'}}'>{{'+' if x['delta']>0 else ''}}{{'{:,}'.format(x['delta'])}} SDG</b></article>{% else %}<div class='empty-state'>لا توجد حركات مالية.</div>{% endfor %}</section>""",current_balance=current_balance,rows=rows)
     return page("المحفظة",body)
 
 @empire_bp.route("/deposit",methods=["GET","POST"])
