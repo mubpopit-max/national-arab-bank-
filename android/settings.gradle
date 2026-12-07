@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EmpireEStory"
+rootProject.name = "PROMASTER"
 include(":app")
