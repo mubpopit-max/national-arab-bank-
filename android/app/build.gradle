@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace "com.empire.estory"
+    namespace "com.promaster.store"
     compileSdk 35
 
     defaultConfig {
