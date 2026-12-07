@@ -1,45 +1,34 @@
-# تطبيق PRO MASTER لأندرويد
+# PRO MASTER Android build
 
-## ما تمت إضافته
+## App identity
+- Display name: PRO MASTER
+- Application ID: `com.promaster.store`
+- Branch: `pro-master`
+- Android source: `android/`
 
-- مشروع Android أصلي صغير باسم الحزمة `com.empire.estory`.
-- يفتح متجر PRO MASTER مباشرة من عنوان HTTPS الرسمي:
-  `https://national-arab-bank-d2siv.faable.link/store/`
-- WebView مقيد بالنطاق الموثوق؛ الروابط الخارجية الآمنة تفتح في المتصفح، ويُمنع HTTP والاتصالات المختلطة.
-- دعم ملفات الصور التي يرفعها المستخدم من معرض الجهاز.
-- حفظ جلسة الموقع عبر ملفات تعريف الارتباط، مع منع ملفات تعريف الارتباط للطرف الثالث.
-- زر الرجوع، وألوان سوداء وذهبية، وشاشة إعادة محاولة عند انقطاع الاتصال.
-- GitHub Actions يبني APK تجريبياً قابلاً للتثبيت عند تحديث هذا الفرع أو فتح طلب دمج إلى `main`.
-
-## الحصول على APK
-
-بعد نجاح مهمة **PRO MASTER Android APK** في GitHub Actions:
-
-1. افتح تبويب Actions في المستودع.
-2. اختر آخر تشغيل ناجح لـ **PRO MASTER Android APK**.
-3. نزّل الأثر باسم `pro-master-android-debug-apk`.
-4. استخرج ملف `app-debug.apk` وثبّته على جهاز Android.
-
-هذا APK موقّع بمفتاح تصحيح Android القياسي، وهو مناسب للتثبيت والتجربة، وليس إصدار متجر Google Play. إصدار النشر يحتاج مفتاح توقيع خاصاً يملكه صاحب المشروع، ويحفظ في أسرار البناء ولا يرفع إلى GitHub.
-
-## قبل النشر العام أو استقبال أموال حقيقية
-
-**مانع إطلاق مهم في الاستضافة الحالية:** تطبيق Faable Deploy الذي يُنشر من مستودع يعمل بنظام ملفات مؤقت. تؤكد وثائق Faable أن الملفات المحلية تُحذف عند إعادة النشر أو إعادة التشغيل أو الاستيقاظ بعد السكون، ولا توفر التطبيقات المرتبطة بالمستودعات أقراصاً دائمة.
-
-المشروع الحالي يستخدم SQLite محلياً عبر `NAB_DATABASE`، ويحفظ صور السوق في مسار محلي عبر `EMPIRE_IMAGE_DIR`. لذلك لا يجوز اعتبار قاعدة البيانات أو صور المستخدمين آمنة للاستمرار على Faable قبل نقلها إلى خدمات تخزين خارجية دائمة، ثم اختبار النسخ الاحتياطي والاستعادة. لا تضع بيانات اتصال قاعدة البيانات أو مفاتيح التشفير في Git.
-
-كذلك يجب ضبط أسرار الإنتاج المطلوبة في Faable، وعلى رأسها `FLASK_SECRET_KEY` و`FOUNDER_PASSWORD` و`FOUNDER_PIN` و`EMPIRE_DATA_ENCRYPTION_KEY`. لا تُرسل هذه القيم في المحادثة.
-
-لا يتم تفعيل البيع أو الشحن أو استقبال أموال حقيقية قبل إكمال التخزين الدائم ومراجعة إعدادات الدفع والأمان والتشغيل.
-
-## بناء محلي
-
-افتح مجلد `android/` في Android Studio مع JDK 17 وAndroid SDK Platform 35، أو نفّذ:
-
-```bash
-cd android
-gradle assembleDebug
+## Server configuration
+Before producing a buyer APK, configure `android/update.json` with the buyer's HTTPS origin:
+```json
+{
+  "latestVersionCode": 1,
+  "latestVersionName": "1.0.0",
+  "apkUrl": "",
+  "serverUrl": "https://YOUR-BUYER-DOMAIN",
+  "mandatory": false
+}
 ```
+Replace the example with the buyer's real domain. The current file intentionally leaves the server URL blank until the buyer's hosting and domain are provisioned. Do not ship an APK that points to the seller's old host.
 
-الناتج:
-`android/app/build/outputs/apk/debug/app-debug.apk`
+## Debug build
+The GitHub Actions workflow `.github/workflows/pro-master-android.yml` builds a debug APK for internal testing and uploads it as an Actions artifact. It is not a store-release build.
+
+## Release signing
+A buyer-controlled signing keystore is required. Keep it outside GitHub and store its passwords in a secure secret manager. The Gradle release task refuses to build without:
+- `PROMASTER_KEYSTORE_PATH`
+- `PROMASTER_KEYSTORE_PASSWORD`
+- `PROMASTER_KEY_ALIAS`
+- `PROMASTER_KEY_PASSWORD`
+
+Never reuse the old Empire E-Story signing key or give the buyer a debug APK as a signed store release. A release keystore should be generated and transferred securely under the buyer's ownership.
+
+See `HANDOVER_AR.md` for the full handover and deployment checklist.
