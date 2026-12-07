@@ -1,4 +1,4 @@
-name: Empire E-Story checks
+name: PRO MASTER checks
 
 on:
   push:
@@ -34,9 +34,9 @@ jobs:
           assert "/store/marketplace" in rules
           assert "/store/wallet" in rules
           assert "/store/admin" in rules
-          assert "/store/admin/withdrawals"
+          assert "/store/admin/withdrawals" in rules
           assert "/store/admin/games" in rules
-          assert "/store/topups" in rules in rules
+          assert "/store/topups" in rules
           assert "/store/transfer-epc" in rules
           assert "/store/healthz" in rules
           with app.app.app_context():
