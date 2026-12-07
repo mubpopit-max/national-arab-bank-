@@ -44,8 +44,8 @@ public final class MainActivity extends Activity {
     private static final String HOST = "national-arab-bank-d2siv.faable.link";
     private static final String START_URL = "https://" + HOST + "/store/";
     private static final String UPDATE_URL =
-        "https://raw.githubusercontent.com/mubpopit-max/national-arab-bank-/main/android/update.json";
-    private static final String PREFS = "empire_update_state";
+        "https://raw.githubusercontent.com/mubpopit-max/national-arab-bank-/pro-master/android/update.json";
+    private static final String PREFS = "promaster_update_state";
     private static final String PENDING_URL = "pending_apk_url";
     private static final int FILE_CHOOSER_REQUEST = 4107;
 
@@ -161,7 +161,7 @@ public final class MainActivity extends Activity {
     private void showMandatoryUpdate(String versionName, String apkUrl) {
         new AlertDialog.Builder(this)
             .setTitle("تحديث إلزامي متوفر")
-            .setMessage("يتوفر إصدار جديد (" + versionName + "). يجب تثبيته لمواصلة استخدام الإمبراطورية إستوري.")
+            .setMessage("يتوفر إصدار جديد (" + versionName + "). يجب تثبيته لمواصلة استخدام PRO MASTER.")
             .setCancelable(false)
             .setPositiveButton("تحميل وتثبيت التحديث", (dialog, which) -> beginUpdate(apkUrl))
             .show();
@@ -201,11 +201,11 @@ public final class MainActivity extends Activity {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(PENDING_URL).apply();
         DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
-        request.setTitle("تحديث الإمبراطورية إستوري");
+        request.setTitle("تحديث PRO MASTER");
         request.setDescription("جارٍ تنزيل الإصدار الإلزامي");
         request.setMimeType("application/vnd.android.package-archive");
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "empire-estory-update.apk");
+        request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "pro-master-update.apk");
         activeDownloadId = manager.enqueue(request);
         Toast.makeText(this, "بدأ تنزيل التحديث...", Toast.LENGTH_LONG).show();
     }
@@ -227,7 +227,7 @@ public final class MainActivity extends Activity {
 
     private void showBlockingError(String message) {
         new AlertDialog.Builder(this)
-            .setTitle("الإمبراطورية إستوري")
+            .setTitle("PRO MASTER")
             .setMessage(message)
             .setCancelable(false)
             .setPositiveButton("إعادة المحاولة", (dialog, which) -> checkForMandatoryUpdate())
