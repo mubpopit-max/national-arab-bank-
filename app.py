@@ -51,7 +51,7 @@ if not SECRET_KEY:
 
 app.secret_key = SECRET_KEY
 
-UPLOAD_FOLDER = os.path.abspath("static/uploads")
+UPLOAD_FOLDER = os.path.abspath(os.getenv("PROMASTER_UPLOAD_FOLDER", "static/uploads"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
@@ -73,10 +73,8 @@ app.config.update(
 )
 
 
-DATABASE = os.getenv(
-    "NAB_DATABASE",
-    "national_arab_bank.db",
-)
+DATABASE = os.getenv("PROMASTER_DATABASE", os.getenv("NAB_DATABASE", "promaster.db"))
+
 
 
 FOUNDER_USERNAME = "founder"
@@ -321,8 +319,11 @@ def init_db():
         CREATE TABLE IF NOT EXISTS receiving_accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             provider TEXT NOT NULL CHECK(provider IN ('FAWRY','BANKAK','BRAVO','BANK_TRANSFER')),
+            method_name TEXT NOT NULL DEFAULT '',
             label TEXT NOT NULL,
             account_number TEXT NOT NULL,
+            instructions TEXT NOT NULL DEFAULT '',
+            qr_image_path TEXT NOT NULL DEFAULT '',
             active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
@@ -398,6 +399,15 @@ def init_db():
              manager_password_hash, manager_pin_hash, now()),
         )
 
+    receiving_columns = {row["name"] for row in database.execute("PRAGMA table_info(receiving_accounts)").fetchall()}
+    for column, definition in (
+        ("method_name", "TEXT NOT NULL DEFAULT ''"),
+        ("instructions", "TEXT NOT NULL DEFAULT ''"),
+        ("qr_image_path", "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if column not in receiving_columns:
+            database.execute(f"ALTER TABLE receiving_accounts ADD COLUMN {column} {definition}")
+
     funding_columns = {row["name"] for row in database.execute("PRAGMA table_info(funding_requests)").fetchall()}
     for column, definition in (
         ("receiving_account_id", "INTEGER"),
@@ -407,12 +417,7 @@ def init_db():
         if column not in funding_columns:
             database.execute(f"ALTER TABLE funding_requests ADD COLUMN {column} {definition}")
 
-    database.execute(
-        """INSERT OR IGNORE INTO receiving_accounts
-           (id,provider,label,account_number,active,created_at,updated_at)
-           VALUES(1,'BANK_TRANSFER','الحساب المعتمد السابق','8147243',1,?,?)""",
-        (now(), now()),
-    )
+    # No payment destination is preconfigured; the owner must add verified accounts.
 
     founder = database.execute(
         """
@@ -3925,7 +3930,7 @@ def api_health():
     return {
         "success": True,
         "service":
-            "NATIONAL ARAB BANK",
+            "PRO MASTER",
         "status":
             "online",
     }
