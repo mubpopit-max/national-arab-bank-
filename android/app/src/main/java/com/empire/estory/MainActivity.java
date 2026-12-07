@@ -338,8 +338,8 @@ public final class MainActivity extends Activity {
                     + "<h2 style='color:#d8b45e'>تعذر الاتصال بالمتجر</h2>"
                     + "<p>تحقق من اتصال الإنترنت ثم حاول مجدداً.</p>"
                     + "<button style='padding:12px 24px;background:#d8b45e;border:0;border-radius:8px' "
-                    + "onclick=\"location.href='" + START_URL + "'\">إعادة المحاولة</button></body></html>";
-                view.loadDataWithBaseURL(START_URL, html, "text/html", "UTF-8", null);
+                    + "onclick=\"location.href='" + serverBaseUrl + "/store/" + "'\">إعادة المحاولة</button></body></html>";
+                view.loadDataWithBaseURL(serverBaseUrl + "/store/", html, "text/html", "UTF-8", null);
             }
         }
     }
