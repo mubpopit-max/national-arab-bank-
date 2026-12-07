@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, empire-estory-development, pro-master]
   pull_request:
-    branches: [main]
+    branches: [main, pro-master]
 
 jobs:
   python-checks:
@@ -13,7 +13,7 @@ jobs:
       FLASK_SECRET_KEY: ci-only-secret-key-not-for-production
       FOUNDER_PASSWORD: CI-only-password-123!
       FOUNDER_PIN: "1234"
-      NAB_DATABASE: /tmp/empire-ci.db
+      PROMASTER_DATABASE: /tmp/promaster-ci.db
       SESSION_COOKIE_SECURE: "0"
       EMPIRE_DATA_ENCRYPTION_KEY: "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA="
     steps:
@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements.txt
-      - run: python -m compileall -q app.py empire_store.py wsgi.py vortex tests
+      - run: python -m compileall -q app.py empire_store.py wsgi.py vortex tests scripts
       - run: python -m unittest discover -s tests -v
       - name: Application and commerce schema smoke check
         run: |
@@ -37,6 +37,8 @@ jobs:
           assert "/store/admin/withdrawals" in rules
           assert "/store/admin/games" in rules
           assert "/store/topups" in rules
+          assert "/store/topups/new" in rules
+          assert "/store/orders" in rules
           assert "/store/transfer-epc" in rules
           assert "/store/healthz" in rules
           with app.app.app_context():
@@ -49,5 +51,9 @@ jobs:
               assert required.issubset(names), required - names
               games = db().execute("SELECT COUNT(*) n FROM es_games WHERE active=1").fetchone()["n"]
               assert games >= 12, games
-          print("Empire E-Story application and commerce schema initialized.")
+              payment_columns = {r["name"] for r in db().execute("PRAGMA table_info(receiving_accounts)").fetchall()}
+              assert {"method_name", "instructions", "qr_image_path"}.issubset(payment_columns)
+              issued = db().execute("SELECT COALESCE(SUM(delta),0) n FROM es_ledger WHERE account='issuer:urc'").fetchone()["n"]
+              assert issued == 0, issued
+          print("PRO MASTER application, payment settings and game catalog initialized.")
           PY
