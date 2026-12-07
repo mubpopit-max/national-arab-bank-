@@ -1,4 +1,4 @@
-package com.empire.estory;
+package com.promaster.store;
 
 import android.app.Activity;
 import android.app.AlertDialog;
