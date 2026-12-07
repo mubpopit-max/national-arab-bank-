@@ -1625,14 +1625,16 @@ def founder_receiving_accounts():
             account_id=(request.form.get("account_id") or "").strip()
             if action=="add":
                 provider=(request.form.get("provider") or "").strip()
+                method_name=(request.form.get("method_name") or "").strip()
                 label=(request.form.get("label") or "").strip()
                 number=(request.form.get("account_number") or "").strip()
-                if provider not in providers or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\u0600-\u06FF +()._-]{4,50}",number):
-                    raise ValueError("راجع نوع الحساب واسمه ورقمه.")
-                database.execute("INSERT INTO receiving_accounts(provider,label,account_number,active,created_at,updated_at) VALUES(?,?,?,1,?,?)",
-                                 (provider,label,number,now(),now()))
+                instructions=(request.form.get("instructions") or "").strip()[:500]
+                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\\u0600-\\u06FF +()._-]{4,50}",number):
+                    raise ValueError("راجع اسم وسيلة الدفع واسم المستفيد ورقم الحساب.")
+                database.execute("INSERT INTO receiving_accounts(provider,method_name,label,account_number,instructions,active,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)",
+                                 (provider,method_name,label,number,instructions,now(),now()))
                 database.commit()
-                flash("تمت إضافة حساب الاستقبال.")
+                flash("تمت إضافة وسيلة الدفع.")
             elif action=="toggle":
                 row=database.execute("SELECT * FROM receiving_accounts WHERE id=?",(account_id,)).fetchone()
                 if not row: raise ValueError("الحساب غير موجود.")
@@ -1652,16 +1654,16 @@ def founder_receiving_accounts():
                 database.commit()
             elif action=="update":
                 provider=(request.form.get("provider") or "").strip()
+                method_name=(request.form.get("method_name") or "").strip()
                 label=(request.form.get("label") or "").strip()
                 number=(request.form.get("account_number") or "").strip()
-                if provider not in providers or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\u0600-\u06FF +()._-]{4,50}",number):
-                    raise ValueError("راجع نوع الحساب واسمه ورقمه.")
-                database.execute("UPDATE receiving_accounts SET provider=?,label=?,account_number=?,updated_at=? WHERE id=?",
-                                 (provider,label,number,now(),account_id))
+                instructions=(request.form.get("instructions") or "").strip()[:500]
+                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\\u0600-\\u06FF +()._-]{4,50}",number):
+                    raise ValueError("راجع اسم وسيلة الدفع واسم المستفيد ورقم الحساب.")
+                database.execute("UPDATE receiving_accounts SET provider=?,method_name=?,label=?,account_number=?,instructions=?,updated_at=? WHERE id=?",
+                                 (provider,method_name,label,number,instructions,now(),account_id))
                 database.commit()
-                flash("تم تحديث بيانات الحساب.")
-            else:
-                raise ValueError("إجراء غير معروف.")
+                flash("تم تحديث وسيلة الدفع.")
         except sqlite3.IntegrityError:
             database.rollback()
             flash("هذا الحساب مسجل بالفعل ضمن الوسيلة نفسها.")
@@ -1675,9 +1677,9 @@ def founder_receiving_accounts():
 <header><b>إدارة حسابات استقبال التحويلات</b><a class='btn secondary' href='/store/admin'>لوحة المالك</a></header><main>
 {% with messages=get_flashed_messages() %}{% for m in messages %}<div class='flash'>{{m}}</div>{% endfor %}{% endwith %}
 <section class='card'><h1>إضافة حساب استقبال</h1><p>أضف أكثر من حساب، واختر فوري أو بنكك أو برافو أو تحويلاً بنكياً. الحساب الموقوف لا يظهر للعملاء.</p>
-<form method='post'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='add'><label>وسيلة الدفع</label><select name='provider'><option value='FAWRY'>فوري</option><option value='BANKAK'>بنكك</option><option value='BRAVO'>برافو</option><option value='BANK_TRANSFER'>تحويل بنكي</option></select><label>اسم الحساب / صاحب الحساب</label><input name='label' maxlength='80' required><label>رقم الحساب أو الهاتف</label><input name='account_number' maxlength='50' required><button>إضافة الحساب</button></form></section>
-<section class='card'><h2>الحسابات المسجلة</h2>{% for x in rows %}<article class='account'><b>{{providers[x['provider']]}}</b> · <span class='tag'>{{'نشط' if x['active'] else 'موقوف'}}</span><p>{{x['label']}} · <strong dir='ltr'>{{x['account_number']}}</strong></p>
-<form method='post'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='update'><input type='hidden' name='account_id' value='{{x['id']}}'><div class='row'><div><label>الوسيلة</label><select name='provider'>{% for k,v in providers.items() %}<option value='{{k}}' {% if x['provider']==k %}selected{% endif %}>{{v}}</option>{% endfor %}</select></div><div><label>الاسم</label><input name='label' value='{{x['label']}}' required></div></div><label>رقم الحساب</label><input name='account_number' value='{{x['account_number']}}' required><button>حفظ التعديلات</button></form>
+<form method='post'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='add'><label>تصنيف الوسيلة</label><select name='provider'><option value='FAWRY'>فوري</option><option value='BANKAK'>بنكك</option><option value='BRAVO'>برافو</option><option value='BANK_TRANSFER'>تحويل بنكي</option></select><label>اسم وسيلة الدفع للعميل</label><input name='method_name' maxlength='80' placeholder='مثلاً: بنكك - حساب المتجر' required><label>اسم المستفيد</label><input name='label' maxlength='80' required><label>رقم الحساب أو الهاتف</label><input name='account_number' maxlength='50' required><label>تعليمات التحويل</label><textarea name='instructions' maxlength='500'></textarea><button>إضافة وسيلة الدفع</button></form></section>
+<section class='card'><h2>الحسابات المسجلة</h2>{% for x in rows %}<article class='account'><b>{{x['method_name'] or providers[x['provider']]}}</b> · <span class='tag'>{{'نشط' if x['active'] else 'موقوف'}}</span><p>{{x['label']}} · <strong dir='ltr'>{{x['account_number']}}</strong></p>
+<form method='post'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='update'><input type='hidden' name='account_id' value='{{x['id']}}'><div class='row'><div><label>الوسيلة</label><select name='provider'>{% for k,v in providers.items() %}<option value='{{k}}' {% if x['provider']==k %}selected{% endif %}>{{v}}</option>{% endfor %}</select></div><div><label>اسم وسيلة الدفع</label><input name='method_name' value='{{x['method_name'] or providers[x['provider']]}}' required></div></div><label>رقم الحساب</label><input name='account_number' value='{{x['account_number']}}' required><label>تعليمات التحويل</label><textarea name='instructions' maxlength='500'>{{x['instructions']}}</textarea><button>حفظ التعديلات</button></form>
 <div class='row'><form method='post'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='toggle'><input type='hidden' name='account_id' value='{{x['id']}}'><button class='btn secondary'>{{'إيقاف الحساب' if x['active'] else 'تفعيل الحساب'}}</button></form><form method='post' onsubmit='return confirm("تأكيد حذف أو إيقاف الحساب؟")'><input type='hidden' name='csrf' value='{{csrf_token()}}'><input type='hidden' name='action' value='delete'><input type='hidden' name='account_id' value='{{x['id']}}'><button style='background:#a43b36'>حذف الحساب</button></form></div></article>{% else %}<p>لا توجد حسابات استقبال.</p>{% endfor %}</section></main></body></html>""",rows=rows,providers=providers)
 
 # ============================================================
@@ -4931,8 +4933,8 @@ input,select,textarea{min-width:0;max-width:100%;border-color:#d7e4d8!important;
 {% with messages = get_flashed_messages() %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
 <section class="hero"><small>PRO MASTER · ACCOUNT FUNDING</small><h1>أضف رصيداً إلى حسابك</h1><p>حوّل إلى حساب الاستقبال المعتمد، ثم أرسل بيانات العملية والإيصال للمراجعة.</p></section>
 <section class="card"><h2>اختر حساب الاستقبال</h2>
-{% if receive_accounts %}<label for="receiving_account_id">وسيلة الدفع والحساب</label><select id="receiving_account_id" required>{% for item in receive_accounts %}<option value="{{item['id']}}" data-label="{{item['label']}}" data-number="{{item['account_number']}}" data-provider="{{item['provider']}}">{{ {'FAWRY':'فوري','BANKAK':'بنكك','BRAVO':'برافو','BANK_TRANSFER':'تحويل بنكي'}[item['provider']] }} · {{item['label']}}</option>{% endfor %}</select>
-<div class="account-card"><div class="bank" id="receiveLabel">{{receive_accounts[0]['label']}}</div><div class="account-number"><strong id="receiveAccount" dir="ltr">{{receive_accounts[0]['account_number']}}</strong><button class="copy-btn" type="button" id="copyAccount">نسخ الرقم</button></div><small>حوّل إلى هذا الحساب فقط، ثم أرسل إثبات العملية.</small></div>
+{% if receive_accounts %}<label for="receiving_account_id">وسيلة الدفع والحساب</label><select id="receiving_account_id" required>{% for item in receive_accounts %}<option value="{{item['id']}}" data-label="{{item['label']}}" data-number="{{item['account_number']}}" data-provider="{{item['provider']}}" data-instructions="{{item['instructions']}}">{{item['method_name'] or {'FAWRY':'فوري','BANKAK':'بنكك','BRAVO':'برافو','BANK_TRANSFER':'تحويل بنكي'}[item['provider']]}} · {{item['label']}}</option>{% endfor %}</select>
+<div class="account-card"><div class="bank" id="receiveLabel">{{receive_accounts[0]['label']}}</div><div class="account-number"><strong id="receiveAccount" dir="ltr">{{receive_accounts[0]['account_number']}}</strong><button class="copy-btn" type="button" id="copyAccount">نسخ الرقم</button></div><small id="receiveInstructions">{{receive_accounts[0]['instructions'] or "حوّل إلى هذا الحساب فقط، ثم أرسل إثبات العملية."}}</small></div>
 {% else %}<div class="notice">لا توجد حسابات استقبال متاحة حالياً. يرجى التواصل مع الدعم.</div>{% endif %}
 <div class="notice">أتمم التحويل أولاً. لا تتم إضافة الرصيد تلقائياً؛ تتم الإضافة بعد مراجعة الإيصال ورقم العملية واعتماد الطلب من المالك.</div></section>
 <section class="card"><h2>إرسال طلب التغذية</h2><form method="post" enctype="multipart/form-data" id="fundingForm">
@@ -4947,7 +4949,7 @@ input,select,textarea{min-width:0;max-width:100%;border-color:#d7e4d8!important;
 <div class="request"><div class="request-top"><b>{{ req["reference"] }}</b><span class="status {{ req['status'] }}">{{ "معتمد" if req["status"]=="APPROVED" else ("مرفوض" if req["status"]=="REJECTED" else "قيد المراجعة") }}</span></div>
 <p>المبلغ: <b>{{ money(req["amount"]) }} SDG</b> · رقم العملية: {{ req["operation_number"] }}</p><p>{{ req["created_at"][:19] }}</p>{% if req["founder_note"] %}<p>ملاحظة الإدارة: {{ req["founder_note"] }}</p>{% endif %}</div>
 {% else %}<div class="empty">لا توجد طلبات تغذية سابقة.</div>{% endfor %}</section></main>
-<script>(function(){const select=document.getElementById('receiving_account_id'),hidden=document.getElementById('receivingAccountHidden'),label=document.getElementById('receiveLabel'),copy=document.getElementById('copyAccount'),account=document.getElementById('receiveAccount');if(select&&hidden&&account){select.addEventListener('change',function(){const o=select.options[select.selectedIndex];hidden.value=o.value;account.textContent=o.dataset.number||'';if(label)label.textContent=o.dataset.label||'';});}if(copy&&account){copy.addEventListener('click',async function(){const value=account.textContent.trim();try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);copy.textContent='تم النسخ';return;}}catch(e){}const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();let copied=false;try{copied=document.execCommand('copy');}catch(e){}field.remove();copy.textContent=copied?'تم النسخ':'حدد الرقم للنسخ';});}const input=document.getElementById('receipt_image'),preview=document.getElementById('receiptPreview');if(input&&preview){input.addEventListener('change',function(){const f=input.files&&input.files[0];if(!f){preview.removeAttribute('src');preview.style.display='none';return;}if(!/^image\\/(png|jpeg|webp)$/.test(f.type)){input.value='';preview.style.display='none';return;}preview.src=URL.createObjectURL(f);preview.style.display='block';});}const form=document.getElementById('fundingForm');if(form){form.addEventListener('submit',function(){const b=form.querySelector('button[type=submit]');if(b){b.disabled=true;b.textContent='جارٍ إرسال الطلب…';}});}})();</script>
+<script>(function(){const select=document.getElementById('receiving_account_id'),hidden=document.getElementById('receivingAccountHidden'),label=document.getElementById('receiveLabel'),copy=document.getElementById('copyAccount'),account=document.getElementById('receiveAccount');if(select&&hidden&&account){select.addEventListener('change',function(){const o=select.options[select.selectedIndex];hidden.value=o.value;account.textContent=o.dataset.number||'';if(label)label.textContent=o.dataset.label||'';const info=document.getElementById('receiveInstructions');if(info)info.textContent=o.dataset.instructions||'حوّل إلى هذا الحساب فقط، ثم أرسل إثبات العملية.';});}if(copy&&account){copy.addEventListener('click',async function(){const value=account.textContent.trim();try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);copy.textContent='تم النسخ';return;}}catch(e){}const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();let copied=false;try{copied=document.execCommand('copy');}catch(e){}field.remove();copy.textContent=copied?'تم النسخ':'حدد الرقم للنسخ';});}const input=document.getElementById('receipt_image'),preview=document.getElementById('receiptPreview');if(input&&preview){input.addEventListener('change',function(){const f=input.files&&input.files[0];if(!f){preview.removeAttribute('src');preview.style.display='none';return;}if(!/^image\\/(png|jpeg|webp)$/.test(f.type)){input.value='';preview.style.display='none';return;}preview.src=URL.createObjectURL(f);preview.style.display='block';});}const form=document.getElementById('fundingForm');if(form){form.addEventListener('submit',function(){const b=form.querySelector('button[type=submit]');if(b){b.disabled=true;b.textContent='جارٍ إرسال الطلب…';}});}})();</script>
 </body></html>
 """
 
