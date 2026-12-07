@@ -1,0 +1,34 @@
+name: PRO MASTER source handover package
+
+on:
+  push:
+    branches: [pro-master]
+    paths:
+      - "HANDOVER_AR.md"
+      - "README.md"
+      - ".github/workflows/pro-master-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout buyer handover branch
+        uses: actions/checkout@v4
+        with:
+          ref: pro-master
+      - name: Create clean source archive
+        run: |
+          git archive --format=zip --prefix=PRO-MASTER/ HEAD -o PRO-MASTER-source.zip
+          test -s PRO-MASTER-source.zip
+          unzip -l PRO-MASTER-source.zip | head -n 40
+      - name: Upload source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRO-MASTER-source-handover
+          path: PRO-MASTER-source.zip
+          if-no-files-found: error
+          retention-days: 30
