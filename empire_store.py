@@ -587,7 +587,7 @@ def page(title,body,**ctx):
     <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
     <meta name='theme-color' content='#f4f8fb'><link rel='manifest' href='/store/manifest.webmanifest'><link rel='apple-touch-icon' href='/store/icon.svg?v=4'>
     <meta name='description' content='PRO MASTER — وجهتك لشحن الألعاب والتجارة الرقمية.'>
-    <title>{{title}} | الإمبراطورية إستوري</title>
+    <title>{{title}} | PRO MASTER</title>
     
     <style>
 :root{color-scheme:light;--ink:#18364b;--muted:#718496;--blue:#0876b9;--green:#16834f;--line:#e3ebf1}
@@ -1269,7 +1269,7 @@ def app_icon():
 <path d="M175 142h162v17H175z" fill="#a45c14" stroke="#ffe89b" stroke-width="4"/>
 <circle cx="256" cy="119" r="12" fill="#d61f26" stroke="#ffe99b" stroke-width="4"/>
 <path d="M74 367c48 34 109 49 182 49s134-15 182-49l-22 49c-43 31-96 47-160 47s-117-16-160-47Z" fill="#0a0908" stroke="url(#gold)" stroke-width="6"/>
-<text x="256" y="408" text-anchor="middle" font-family="Georgia,serif" font-size="37" font-weight="bold" fill="#ffe18a">Empire E-Story</text>
+<text x="256" y="408" text-anchor="middle" font-family="Georgia,serif" font-size="37" font-weight="bold" fill="#ffe18a">PRO MASTER</text>
 <path d="M112 457h288l-36 25H148Z" fill="#d71920" stroke="#f5ca61" stroke-width="3"/>
 <path d="M112 457h288l-36 12H148Z" fill="#fff"/>
 <path d="M112 469h288l-36 13H148Z" fill="#111"/>
