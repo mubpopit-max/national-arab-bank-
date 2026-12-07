@@ -1,9 +1,9 @@
-# تطبيق الإمبراطورية إستوري لأندرويد
+# تطبيق PRO MASTER لأندرويد
 
 ## ما تمت إضافته
 
 - مشروع Android أصلي صغير باسم الحزمة `com.empire.estory`.
-- يفتح متجر الإمبراطورية إستوري مباشرة من عنوان HTTPS الرسمي:
+- يفتح متجر PRO MASTER مباشرة من عنوان HTTPS الرسمي:
   `https://national-arab-bank-d2siv.faable.link/store/`
 - WebView مقيد بالنطاق الموثوق؛ الروابط الخارجية الآمنة تفتح في المتصفح، ويُمنع HTTP والاتصالات المختلطة.
 - دعم ملفات الصور التي يرفعها المستخدم من معرض الجهاز.
@@ -13,11 +13,11 @@
 
 ## الحصول على APK
 
-بعد نجاح مهمة **Empire E-Story Android APK** في GitHub Actions:
+بعد نجاح مهمة **PRO MASTER Android APK** في GitHub Actions:
 
 1. افتح تبويب Actions في المستودع.
-2. اختر آخر تشغيل ناجح لـ **Empire E-Story Android APK**.
-3. نزّل الأثر باسم `empire-estory-android-debug-apk`.
+2. اختر آخر تشغيل ناجح لـ **PRO MASTER Android APK**.
+3. نزّل الأثر باسم `pro-master-android-debug-apk`.
 4. استخرج ملف `app-debug.apk` وثبّته على جهاز Android.
 
 هذا APK موقّع بمفتاح تصحيح Android القياسي، وهو مناسب للتثبيت والتجربة، وليس إصدار متجر Google Play. إصدار النشر يحتاج مفتاح توقيع خاصاً يملكه صاحب المشروع، ويحفظ في أسرار البناء ولا يرفع إلى GitHub.
