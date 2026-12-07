@@ -68,7 +68,7 @@ app.config.update(
         "SESSION_COOKIE_SECURE",
         "1",
     ) == "1",
-    SESSION_COOKIE_NAME="nab_session",
+    SESSION_COOKIE_NAME=os.getenv("SESSION_COOKIE_NAME", "promaster_session"),
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30,
 )
 
@@ -77,10 +77,10 @@ DATABASE = os.getenv("PROMASTER_DATABASE", os.getenv("NAB_DATABASE", "promaster.
 
 
 
-FOUNDER_USERNAME = "founder"
-
-FOUNDER_ACCOUNT = "5147234"
-FUNDING_RECEIVE_ACCOUNT = "8147243"
+FOUNDER_USERNAME = os.getenv("FOUNDER_USERNAME", "founder")
+FOUNDER_NAME = os.getenv("FOUNDER_NAME", "مالك برو ماستر")
+FOUNDER_ACCOUNT = os.getenv("FOUNDER_ACCOUNT", "")
+FUNDING_RECEIVE_ACCOUNT = os.getenv("FUNDING_RECEIVE_ACCOUNT", "")
 
 FOUNDER_INITIAL_BALANCE = 0
 
@@ -495,7 +495,7 @@ def init_db():
             """,
             (
                 FOUNDER_USERNAME,
-                "مبارك عبدالرحمن مبارك",
+                FOUNDER_NAME,
                 FOUNDER_ACCOUNT,
                 password_hash,
                 pin_hash,
