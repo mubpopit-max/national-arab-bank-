@@ -2,6 +2,11 @@ plugins {
     id "com.android.application"
 }
 
+def releaseStoreFile = System.getenv("PROMASTER_KEYSTORE_PATH")
+def releaseStorePassword = System.getenv("PROMASTER_KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("PROMASTER_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("PROMASTER_KEY_PASSWORD")
+
 android {
     namespace "com.promaster.store"
     compileSdk 35
@@ -14,13 +19,27 @@ android {
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        release {
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
             versionNameSuffix "-debug"
         }
         release {
-            signingConfig signingConfigs.debug
+            if (!releaseStoreFile || !releaseStorePassword || !releaseKeyAlias || !releaseKeyPassword) {
+                throw new GradleException("PRO MASTER release signing is not configured. Supply the buyer's keystore environment variables.")
+            }
+            signingConfig signingConfigs.release
             minifyEnabled false
         }
     }
