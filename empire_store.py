@@ -1,4 +1,4 @@
-"""Empire E-Story commerce module.
+"""PRO MASTER commerce module.
 
 Uses a separate double-entry store ledger in the existing SQLite database.
 No legacy bank balance is imported or treated as store money. External payment
@@ -60,6 +60,9 @@ def init_db():
       services TEXT NOT NULL DEFAULT 'topups,marketplace',
       created_at TEXT NOT NULL, reviewed_at TEXT, reviewed_by TEXT);
 
+    CREATE TABLE IF NOT EXISTS es_games(
+      name TEXT PRIMARY KEY, name_ar TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 100, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS es_products(
       id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, game TEXT NOT NULL,
       title TEXT NOT NULL, instructions TEXT NOT NULL DEFAULT 'سيتم تسليم كود الباقة بعد تأكيد الدفع.',
@@ -199,7 +202,7 @@ def init_db():
       "fx_rate_mode":"manual", "fx_market_rate":"5600", "fx_manual_rate":"5600", "fx_buy_spread_bps":"0", "fx_sell_spread_bps":"0",
       "platform_fee_bps":"300",
       "binance_id":os.getenv("EMPIRE_BINANCE_ID",""),
-      "store_name":"الإمبراطورية إستوري", "market_fee_bps":"0",
+      "store_name":"برو ماستر", "market_fee_bps":"0",
       "topups_enabled":"0", "epc_sales_enabled":"0"
     }
     conn=db()
@@ -257,6 +260,7 @@ def init_db():
             conn.execute("INSERT INTO es_settings(key,value) VALUES(?, '5600') ON CONFLICT(key) DO UPDATE SET value='5600'",(key,))
     reconcile_wallet_balances()
     seed_owner_assets()
+    seed_game_catalog()
     seed_game_products()
 
 def user():
@@ -494,6 +498,19 @@ def seed_owner_assets():
                 raise
         db().execute("INSERT INTO es_settings(key,value) VALUES('owner_urc_seeded','1') ON CONFLICT(key) DO UPDATE SET value='1'")
     return True
+
+def seed_game_catalog():
+    """Seed PRO MASTER's initial Sudan-focused game directory without overwriting owner edits."""
+    games = [
+      ("PUBG Mobile","ببجي موبايل",1),("Free Fire","فري فاير",2),
+      ("Mobile Legends: Bang Bang","موبايل ليجندز",3),("Fortnite","فورتنايت",4),
+      ("Call of Duty: Mobile","كول أوف ديوتي موبايل",5),("eFootball","إي فوتبول",6),
+      ("EA SPORTS FC Mobile","إي إيه سبورتس إف سي موبايل",7),("Roblox","روبلوكس",8),
+      ("Clash of Clans","كلاش أوف كلانس",9),("Clash Royale","كلاش رويال",10),
+      ("Genshin Impact","جينشن إمباكت",11),("Blood Strike","بلود سترايك",12)
+    ]
+    for name,name_ar,order in games:
+        db().execute("INSERT OR IGNORE INTO es_games(name,name_ar,active,sort_order,created_at) VALUES(?,?,1,?,?)",(name,name_ar,order,now()))
 
 def seed_game_products():
     """Install requested packages once; keep them hidden until priced and activated by the founder."""
@@ -751,7 +768,7 @@ input:focus,textarea:focus,select:focus{outline:3px solid rgba(20,132,78,.13);bo
   const balance=document.getElementById('sdgBalance'),toggle=document.getElementById('balanceToggle');
   if(balance&&toggle){
     const formatted=Number(balance.dataset.balance||'0').toLocaleString('en-US');
-    let hidden=false;try{hidden=localStorage.getItem('empire.balance.hidden')==='1'}catch(_){}
+    let hidden=false;try{hidden=localStorage.getItem('promaster.balance.hidden')==='1'}catch(_){}
     function paint(){balance.innerHTML=hidden?'••••••••':formatted+' <span>SDG</span>';toggle.setAttribute('aria-pressed',hidden?'true':'false');toggle.setAttribute('aria-label',hidden?'إظهار الرصيد':'إخفاء الرصيد');document.getElementById('balanceEye').setAttribute('href',hidden?'#i-eye-off':'#i-eye')}
     toggle.addEventListener('click',function(){hidden=!hidden;try{localStorage.setItem('empire.balance.hidden',hidden?'1':'0')}catch(_){}paint()});paint();
   }
@@ -1378,42 +1395,26 @@ def withdrawal():
 @empire_bp.get("/topups")
 @login_required
 def topups():
-    games=[
-      ("PUBG Mobile","ببجي موبايل","i-pubg","/store/topups?game=PUBG%20Mobile","pubg"),
-      ("Mobile Legends","موبايل ليجند","i-ml","/store/topups?game=Mobile%20Legends","ml"),
-      ("Free Fire","فري فاير","i-freefire","/store/topups?game=Free%20Fire","freefire"),
-      ("Fortnite","فورتنايت","i-fortnite","/store/topups?game=Fortnite","fortnite")
-    ]
+    game_rows=db().execute("SELECT name,name_ar FROM es_games WHERE active=1 ORDER BY sort_order,name_ar").fetchall()
+    from urllib.parse import quote
+    games=[(g["name"],g["name_ar"],"i-game","/store/topups?game="+quote(g["name"]),"game") for g in game_rows]
     selected=request.args.get("game","").strip()
     allowed={x[0] for x in games}
     if selected and selected not in allowed: abort(404)
     if selected:
         products=db().execute("SELECT * FROM es_products WHERE game=? ORDER BY id",(selected,)).fetchall()
     else:
-        products=db().execute("SELECT * FROM es_products ORDER BY CASE game WHEN 'PUBG Mobile' THEN 1 WHEN 'Free Fire' THEN 2 WHEN 'Mobile Legends' THEN 3 ELSE 4 END,id").fetchall()
-    body=render_template_string("""<section class='panel game-intro'><span class='tag'>أكواد رقمية</span><h1>باقات الألعاب</h1><p>اختر اللعبة والباقة المناسبة. لا نطلب آيدي اللاعب ولا ندخل إلى حسابك؛ بعد تأكيد الدفع نسلّمك كود الباقة داخل التطبيق.</p>
+        products=db().execute("""SELECT p.* FROM es_products p LEFT JOIN es_games g ON g.name=p.game
+          WHERE g.active=1 ORDER BY g.sort_order,p.id""").fetchall()
+    body=render_template_string("""<section class='panel game-intro'><span class='tag'>PRO MASTER · السودان</span><h1>شحن الألعاب</h1><p>اختر لعبتك ثم الباقة المناسبة. الأسعار والباقات التي تظهر هنا يحددها المالك من لوحة الإدارة. لا يتم تأكيد أي شحن قبل التحقق من الدفع وتوفر كود أو مورد فعلي.</p>
     <div class='game-catalog-grid'>{% for g in games %}<a class='game-catalog-card {{g[4]}}' href='{{g[3]}}'><span class='game-catalog-icon'><svg><use href='#{{g[2]}}'/></svg></span><b>{{g[1]}}</b><small>{{g[0]}}</small></a>{% endfor %}</div>
     {% if selected %}<h2>باقات {{selected}}</h2>{% endif %}<a class='btn secondary' href='/store/topups'>كل الألعاب</a></section>
     <div class='grid game-products'>{% for p in products %}<article class='panel game-product'><span class='tag'>{{p['game']}}</span><h3>{{p['title']}}</h3><p>{{p['instructions']}}</p>
     {% if p['active'] and p['price_sdg'] > 1 %}<b class='game-price'>{{'{:,}'.format(p['price_sdg'])}} SDG</b>
-    <form method='post' action='/store/topups/new'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='product_id' value='{{p['id']}}'><button class='game-buy'>شراء الكود</button></form>
-    {% else %}<p class='muted'>الباقة مسجلة — غير متاحة للطلب حالياً.</p>{% endif %}
-    </article>{% else %}<div class='empty-state'>لا توجد باقات مسجلة لهذه اللعبة حالياً.</div>{% endfor %}</div>""",products=products,csrf=session.get("csrf",""),games=games,selected=selected)
+    <form method='post' action='/store/topups/new'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='product_id' value='{{p['id']}}'><button class='game-buy'>اطلب الآن</button></form>
+    {% else %}<p class='muted'>هذه الباقة غير متاحة للطلب حالياً.</p>{% endif %}
+    </article>{% else %}<div class='empty-state'>لا توجد باقات مضافة لهذه اللعبة بعد. يضيف المالك الباقات وأسعارها من لوحة التحكم.</div>{% endfor %}</div>""",products=products,csrf=session.get("csrf",""),games=games,selected=selected)
     return page("شحن الألعاب",body)
-
-@empire_bp.post("/topups/new")
-@login_required
-def new_topup():
-    csrf(); u=user()
-    if setting("topups_enabled","0")!="1": abort(503,"طلبات الشحن متوقفة حالياً")
-    p=db().execute("SELECT * FROM es_products WHERE id=? AND active=1 AND price_sdg>1",(request.form.get("product_id"),)).fetchone()
-    if not p: abort(404)
-    r=ref()
-    db().execute("INSERT INTO es_topup_orders(reference,buyer,product_id,player_id,amount_sdg,status,created_at,updated_at) VALUES(?,?,?,'',?,'PENDING_PAYMENT',?,?)",
-                 (r,u["username"],p["id"],p["price_sdg"],now(),now()))
-    audit(u["username"],"TOPUP_ORDER_CREATED","topup",r)
-    flash("تم إنشاء طلب الشحن. سيظهر كطلب غير مدفوع حتى اعتماد وسيلة الدفع.")
-    return redirect(url_for("empire.orders"))
 
 @empire_bp.get("/marketplace")
 @login_required
@@ -2311,7 +2312,7 @@ def admin():
     {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_market_orders')}}'><b>طلبات المتجر والصفقات</b><small>{{stats['market_orders']}} صفقة مفتوحة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
     {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_disputes')}}'><b>النزاعات والشكاوى</b><small>مراجعة الحالات المفتوحة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}
     {% if is_founder or 'products' in manager_permissions or 'catalog' in manager_permissions or 'agents' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>03 · المنتجات والشركاء</span><h2>إدارة الكتالوج والوكلاء</h2></div><div class='grid admin-links'>
-    {% if is_founder or 'products' in manager_permissions %}<a href='{{url_for('empire.admin_products')}}'><b>باقات الألعاب والأسعار</b><small>أسعار البيع وتكلفة المورد</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+    {% if is_founder or 'products' in manager_permissions %}<a href='{{url_for('empire.admin_games')}}'><b>إدارة الألعاب</b><small>إضافة الألعاب وتعديلها وتفعيلها وإيقافها</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_products')}}'><b>باقات الألعاب والأسعار</b><small>إضافة الباقات وتعديل الأسعار والتكلفة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
     {% if is_founder or 'catalog' in manager_permissions %}<a href='{{url_for('empire.admin_listings')}}'><b>السوق والإعلانات</b><small>المنتجات والحسابات المعروضة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
     {% if is_founder or 'agents' in manager_permissions %}<a href='{{url_for('empire.admin_agents')}}'><b>إدارة الوكلاء</b><small>الاعتماد والعمولات والخدمات</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}
     {% if is_founder or 'settings' in manager_permissions or 'audit' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>04 · التحكم والرقابة</span><h2>الإعدادات وسجل النظام</h2></div><div class='grid admin-links'>
@@ -2411,7 +2412,7 @@ def admin_products():
                 raw_price = raw_price.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
                 raw_cost = (request.form.get("cost_sdg") or "0").strip().replace(",", "").replace("٬", "")
                 raw_cost = raw_cost.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
-                if game not in ("PUBG Mobile", "Free Fire", "Mobile Legends", "Fortnite") or not title or len(title) > 120:
+                if not db().execute("SELECT 1 FROM es_games WHERE name=?", (game,)).fetchone() or not title or len(title) > 120:
                     raise ValueError("بيانات الباقة غير مكتملة.")
                 if not re.fullmatch(r"[1-9][0-9]{0,11}", raw_price) or not re.fullmatch(r"(?:0|[1-9][0-9]{0,11})", raw_cost):
                     raise ValueError("أدخل السعر والتكلفة بشكل صحيح.")
@@ -2428,11 +2429,12 @@ def admin_products():
             flash(str(exc))
         return redirect(url_for("empire.admin_products"))
 
-    rows = db().execute("SELECT * FROM es_products ORDER BY CASE game WHEN 'PUBG Mobile' THEN 1 WHEN 'Free Fire' THEN 2 WHEN 'Mobile Legends' THEN 3 ELSE 4 END, id").fetchall()
+    rows = db().execute("SELECT * FROM es_products ORDER BY game,id").fetchall()
+    games = db().execute("SELECT name FROM es_games ORDER BY sort_order,name").fetchall()
     body = render_template_string("""<section class='panel'><h1>إدارة أسعار شحن الألعاب</h1>
     <p>كل الباقات المطلوبة موجودة هنا. أدخل سعر البيع الذي تحدده، ثم فعّل الباقة لتظهر للعملاء. لا تُعرض أي باقة بسعر افتراضي.</p>
     <form method='post'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='action' value='create'>
-    <label>اللعبة</label><select name='game' required><option>PUBG Mobile</option><option>Free Fire</option><option>Mobile Legends</option><option>Fortnite</option></select>
+    <label>اللعبة</label><select name='game' required>{% for g in games %}<option value='{{g['name']}}'>{{g['name']}}</option>{% endfor %}</select>
     <label>اسم الباقة</label><input name='title' required><label>سعر البيع SDG</label><input name='price_sdg' type='text' inputmode='numeric' pattern='[0-9٠-٩٬,]+' required>
     <label>تكلفة المورد SDG</label><input name='cost_sdg' type='text' inputmode='numeric' pattern='[0-9٠-٩٬,]+' value='0' required><button>إضافة باقة جديدة</button></form>
     {% for x in rows %}<article class='panel'><b>{{x['game']}} · {{x['title']}}</b>
@@ -2443,8 +2445,56 @@ def admin_products():
     <form method='post'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='product_id' value='{{x['id']}}'><input type='hidden' name='action' value='toggle'>
     <button class='btn secondary' type='submit' {% if x['price_sdg'] <= 1 %}disabled{% endif %}>{{'إيقاف الباقة' if x['active'] else 'تفعيل الباقة'}}</button></form>
     <small>{{'فعالة' if x['active'] else ('بانتظار تحديد السعر' if x['price_sdg'] <= 1 else 'السعر محفوظ — الباقة متوقفة')}}</small></article>{% endfor %}
-    </section>""", rows=rows, csrf=session.get("csrf",""))
+    </section>""", rows=rows, games=games, csrf=session.get("csrf",""))
     return page("باقات الشحن", body)
+
+@empire_bp.route("/admin/games",methods=["GET","POST"])
+@login_required
+@admin_permission("products")
+def admin_games():
+    session.setdefault("csrf",secrets.token_urlsafe(32))
+    if request.method=="POST":
+        csrf()
+        action=(request.form.get("action") or "").strip()
+        name=(request.form.get("name") or "").strip()[:100]
+        try:
+            if action=="create":
+                name_ar=(request.form.get("name_ar") or "").strip()[:100]
+                if len(name)<2 or len(name_ar)<2: raise ValueError("أدخل اسم اللعبة بالعربية والإنجليزية.")
+                if db().execute("SELECT 1 FROM es_games WHERE name=?",(name,)).fetchone(): raise ValueError("هذه اللعبة مسجلة بالفعل.")
+                order=int(db().execute("SELECT COALESCE(MAX(sort_order),0)+1 n FROM es_games").fetchone()["n"])
+                db().execute("INSERT INTO es_games(name,name_ar,active,sort_order,created_at) VALUES(?,?,1,?,?)",(name,name_ar,order,now()))
+                audit(user()["username"],"GAME_CREATED","game",name); flash("تمت إضافة اللعبة إلى كتالوج PRO MASTER.")
+            elif action=="update":
+                name_ar=(request.form.get("name_ar") or "").strip()[:100]
+                if len(name_ar)<2: raise ValueError("اسم العرض بالعربية غير صالح.")
+                if db().execute("UPDATE es_games SET name_ar=? WHERE name=?",(name_ar,name)).rowcount!=1: raise ValueError("اللعبة غير موجودة.")
+                audit(user()["username"],"GAME_UPDATED","game",name,"name_ar="+name_ar); flash("تم تحديث اسم اللعبة.")
+            elif action=="toggle":
+                row=db().execute("SELECT active FROM es_games WHERE name=?",(name,)).fetchone()
+                if not row: raise ValueError("اللعبة غير موجودة.")
+                active=0 if int(row["active"]) else 1
+                db().execute("UPDATE es_games SET active=? WHERE name=?",(active,name))
+                audit(user()["username"],"GAME_TOGGLED","game",name,"active="+str(active))
+                flash("تم تفعيل اللعبة." if active else "تم إيقاف ظهور اللعبة للعملاء.")
+            elif action=="delete":
+                if db().execute("SELECT 1 FROM es_products WHERE game=? LIMIT 1",(name,)).fetchone():
+                    raise ValueError("لا يمكن حذف لعبة لها باقات محفوظة؛ أوقف ظهورها بدلاً من ذلك حتى لا تتأثر الطلبات القديمة.")
+                db().execute("DELETE FROM es_games WHERE name=?",(name,))
+                audit(user()["username"],"GAME_DELETED","game",name); flash("تم حذف اللعبة.")
+            else: raise ValueError("إجراء غير معروف.")
+        except (ValueError,TypeError) as exc: flash(str(exc))
+        return redirect(url_for("empire.admin_games"))
+    rows=db().execute("""SELECT g.*,COUNT(p.id) product_count FROM es_games g
+      LEFT JOIN es_products p ON p.game=g.name GROUP BY g.name ORDER BY g.sort_order,g.name""").fetchall()
+    body=render_template_string("""<section class='panel'><span class='tag'>PRO MASTER · إدارة الكتالوج</span><h1>إدارة الألعاب</h1>
+      <p>أضف ألعاباً جديدة، وعدّل أسماء العرض، أو أوقف ظهور لعبة للعملاء. حذف اللعبة متاح فقط عندما لا ترتبط بها باقات محفوظة.</p>
+      <form method='post'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='action' value='create'>
+      <label>اسم اللعبة بالإنجليزية</label><input name='name' maxlength='100' required><label>اسم اللعبة بالعربية</label><input name='name_ar' maxlength='100' required><button>إضافة لعبة</button></form></section>
+      {% for g in rows %}<article class='panel'><b>{{g['name_ar']}}</b><small dir='ltr'>{{g['name']}}</small><p>الباقات المسجلة: {{g['product_count']}} · {{'ظاهرة للعملاء' if g['active'] else 'متوقفة'}}</p>
+      <form method='post'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='name' value='{{g['name']}}'><input type='hidden' name='action' value='update'><label>اسم العرض بالعربية</label><input name='name_ar' value='{{g['name_ar']}}' required><button>حفظ الاسم</button></form>
+      <form method='post'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='name' value='{{g['name']}}'><button name='action' value='toggle'>{{'إيقاف اللعبة' if g['active'] else 'تفعيل اللعبة'}}</button>{% if not g['product_count'] %}<button name='action' value='delete' class='btn secondary'>حذف اللعبة</button>{% endif %}</form></article>{% else %}<p class='empty-state'>لا توجد ألعاب مسجلة.</p>{% endfor %}""",rows=rows,csrf=session.get("csrf",""))
+    return page("إدارة الألعاب",body)
 
 @empire_bp.route("/admin/payments",methods=["GET","POST"])
 @login_required
