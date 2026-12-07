@@ -41,8 +41,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
-    private static final String HOST = "national-arab-bank-d2siv.faable.link";
-    private static final String START_URL = "https://" + HOST + "/store/";
+    private String serverBaseUrl = "";
+    private String serverHost = "";
     private static final String UPDATE_URL =
         "https://raw.githubusercontent.com/mubpopit-max/national-arab-bank-/pro-master/android/update.json";
     private static final String PREFS = "promaster_update_state";
@@ -123,6 +123,11 @@ public final class MainActivity extends Activity {
                 int latestCode = data.getInt("latestVersionCode");
                 String latestName = data.getString("latestVersionName");
                 String apkUrl = data.getString("apkUrl");
+                String configuredServer = data.optString("serverUrl", "").trim();
+                Uri serverUri = Uri.parse(configuredServer);
+                if (!"https".equalsIgnoreCase(serverUri.getScheme()) || serverUri.getHost() == null || serverUri.getHost().isEmpty() || serverUri.getUserInfo() != null || configuredServer.contains("?") || configuredServer.contains("#")) throw new IllegalStateException("PRO MASTER server URL is not configured");
+                serverBaseUrl = configuredServer.replaceAll("/+$", "");
+                serverHost = serverUri.getHost();
                 boolean mandatory = data.optBoolean("mandatory", false);
                 Uri parsed = Uri.parse(apkUrl);
                 if (!"https".equalsIgnoreCase(parsed.getScheme())
@@ -236,7 +241,8 @@ public final class MainActivity extends Activity {
 
     private void openStore() {
         initializeWebView();
-        webView.loadUrl(START_URL);
+        if (serverBaseUrl.isEmpty()) { showBlockingError("لم يتم ربط خادم برو ماستر بعد. يجب إعداد رابط الخادم في إعدادات المشروع."); return; }
+        webView.loadUrl(serverBaseUrl + "/store/");
     }
 
     private void initializeWebView() {
@@ -292,7 +298,7 @@ public final class MainActivity extends Activity {
     private boolean handleNavigation(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
         String host = uri.getHost();
-        if ("https".equals(scheme) && HOST.equalsIgnoreCase(host)) return false;
+        if ("https".equals(scheme) && serverHost.equalsIgnoreCase(host)) return false;
         if ("https".equals(scheme) || "mailto".equals(scheme) || "tel".equals(scheme)) {
             openExternal(uri);
             return true;
