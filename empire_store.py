@@ -1410,11 +1410,51 @@ def topups():
     <div class='game-catalog-grid'>{% for g in games %}<a class='game-catalog-card {{g[4]}}' href='{{g[3]}}'><span class='game-catalog-icon'><svg><use href='#{{g[2]}}'/></svg></span><b>{{g[1]}}</b><small>{{g[0]}}</small></a>{% endfor %}</div>
     {% if selected %}<h2>باقات {{selected}}</h2>{% endif %}<a class='btn secondary' href='/store/topups'>كل الألعاب</a></section>
     <div class='grid game-products'>{% for p in products %}<article class='panel game-product'><span class='tag'>{{p['game']}}</span><h3>{{p['title']}}</h3><p>{{p['instructions']}}</p>
-    {% if p['active'] and p['price_sdg'] > 1 %}<b class='game-price'>{{'{:,}'.format(p['price_sdg'])}} SDG</b>
+    {% if p['active'] and p['price_sdg'] > 0 %}<b class='game-price'>{{'{:,}'.format(p['price_sdg'])}} SDG</b>
     <form method='post' action='/store/topups/new'><input type='hidden' name='csrf' value='{{csrf}}'><input type='hidden' name='product_id' value='{{p['id']}}'><button class='game-buy'>اطلب الآن</button></form>
     {% else %}<p class='muted'>هذه الباقة غير متاحة للطلب حالياً.</p>{% endif %}
     </article>{% else %}<div class='empty-state'>لا توجد باقات مضافة لهذه اللعبة بعد. يضيف المالك الباقات وأسعارها من لوحة التحكم.</div>{% endfor %}</div>""",products=products,csrf=session.get("csrf",""),games=games,selected=selected)
     return page("شحن الألعاب",body)
+
+@empire_bp.post("/topups/new")
+@login_required
+def create_topup_order():
+    csrf()
+    u=user()
+    product_id=(request.form.get("product_id") or "").strip()
+    if not product_id.isdigit():
+        abort(400,"الباقة المحددة غير صالحة.")
+    d=db()
+    d.execute("BEGIN IMMEDIATE")
+    try:
+        product=d.execute("""SELECT p.*,g.active game_active,g.name_ar game_name_ar
+          FROM es_products p JOIN es_games g ON g.name=p.game
+          WHERE p.id=? AND p.active=1 AND g.active=1""",(int(product_id),)).fetchone()
+        if not product:
+            raise ValueError("هذه الباقة غير متاحة حالياً.")
+        amount=int(product["price_sdg"])
+        cost=int(product["cost_sdg"])
+        if amount<=0 or cost<0 or cost>amount:
+            raise ValueError("الباقة غير جاهزة للبيع؛ راجع سعر البيع وتكلفة المورد من لوحة المالك.")
+        reference=ref()
+        stamp=now()
+        d.execute("""INSERT INTO es_topup_orders
+          (reference,buyer,product_id,player_id,amount_sdg,status,note,created_at,updated_at)
+          VALUES(?,?,?,'',?,'PENDING_PAYMENT','',?,?)""",
+          (reference,u["username"],int(product_id),amount,stamp,stamp))
+        d.execute("INSERT INTO notifications(username,title,message,reference,is_read,created_at) VALUES(?,?,?,?,0,?)",
+          (u["username"],"تم إنشاء طلب شحن الألعاب",
+           "تم إنشاء طلب "+product["game"]+" · "+product["title"]+" بقيمة "+format(amount,",")+" SDG. أكمل الدفع من صفحة طلباتي.",
+           reference,stamp))
+        audit(u["username"],"TOPUP_ORDER_CREATED","topup",reference,
+              "product_id="+str(product_id)+";amount_sdg="+str(amount))
+        d.commit()
+        flash("تم إنشاء طلب الشحن. راجع صفحة طلباتي لإكمال الدفع.")
+    except Exception as exc:
+        d.rollback()
+        flash(str(exc))
+        return redirect(url_for("empire.topups"))
+    return redirect(url_for("empire.orders"))
 
 @empire_bp.get("/marketplace")
 @login_required
