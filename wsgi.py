@@ -1,2 +1,2 @@
-"""WSGI entry point. Empire E-Story routes are registered by app.py."""
+"""WSGI entry point. PRO MASTER store routes are registered by app.py."""
 from app import app
