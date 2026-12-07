@@ -516,7 +516,7 @@ def seed_game_products():
     catalogue = {
       "PUBG Mobile": ["10 شدات","60 شدة","325 شدة","385 شدة","660 شدة","720 شدة","985 شدة","1800 شدة","3850 شدة","8100 شدة","16200 شدة","16800 شدة","24300 شدة","32400 شدة"],
       "Free Fire": ["110 جوهرة","231 جوهرة","341 جوهرة","583 جوهرة","650 جوهرة","1180 جوهرة","2420 جوهرة","4500 جوهرة"],
-      "Mobile Legends": ["278 ماسة","571 ماسة","1192 ماسة","Starlight Member Plus"]
+      "Mobile Legends: Bang Bang": ["278 ماسة","571 ماسة","1192 ماسة","Starlight Member Plus"]
     }
     for game, titles in catalogue.items():
         for title in titles:
