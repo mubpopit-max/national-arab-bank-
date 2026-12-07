@@ -2,7 +2,7 @@ name: Empire E-Story checks
 
 on:
   push:
-    branches: [main, empire-estory-development]
+    branches: [main, empire-estory-development, pro-master]
   pull_request:
     branches: [main]
 
@@ -34,7 +34,9 @@ jobs:
           assert "/store/marketplace" in rules
           assert "/store/wallet" in rules
           assert "/store/admin" in rules
-          assert "/store/admin/withdrawals" in rules
+          assert "/store/admin/withdrawals"
+          assert "/store/admin/games" in rules
+          assert "/store/topups" in rules in rules
           assert "/store/transfer-epc" in rules
           assert "/store/healthz" in rules
           with app.app.app_context():
@@ -43,7 +45,9 @@ jobs:
                   "SELECT name FROM sqlite_master WHERE type='table'"
               ).fetchall()}
               required = {"es_listings", "es_market_orders", "es_ledger",
-                          "es_payments", "es_agents", "es_topup_orders", "es_withdrawals", "es_products"}
+                          "es_payments", "es_agents", "es_topup_orders", "es_withdrawals", "es_products", "es_games"}
               assert required.issubset(names), required - names
+              games = db().execute("SELECT COUNT(*) n FROM es_games WHERE active=1").fetchone()["n"]
+              assert games >= 12, games
           print("Empire E-Story application and commerce schema initialized.")
           PY
