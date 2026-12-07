@@ -2164,7 +2164,6 @@ document.getElementById('fxForm').addEventListener('submit',e=>{if(!quoteId.valu
 @login_required
 @admin_permission("exchange")
 def admin_exchange():
-    seed_owner_assets()
     u=user()
     if request.method=="POST":
         csrf()
