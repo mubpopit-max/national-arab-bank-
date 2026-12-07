@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FLASK_SECRET_KEY: ci-only-secret-key-not-for-production
+      FOUNDER_ACCOUNT: "5147234"
       FOUNDER_PASSWORD: CI-only-password-123!
       FOUNDER_PIN: "1234"
       PROMASTER_DATABASE: /tmp/promaster-ci.db
