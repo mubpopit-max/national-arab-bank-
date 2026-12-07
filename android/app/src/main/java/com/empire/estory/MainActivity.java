@@ -129,11 +129,13 @@ public final class MainActivity extends Activity {
                 serverBaseUrl = configuredServer.replaceAll("/+$", "");
                 serverHost = serverUri.getHost();
                 boolean mandatory = data.optBoolean("mandatory", false);
-                Uri parsed = Uri.parse(apkUrl);
-                if (!"https".equalsIgnoreCase(parsed.getScheme())
-                    || !"github.com".equalsIgnoreCase(parsed.getHost())
-                    || !apkUrl.endsWith(".apk")) {
-                    throw new IllegalStateException("Invalid APK download URL");
+                if (latestCode > BuildConfig.VERSION_CODE) {
+                    Uri parsed = Uri.parse(apkUrl);
+                    if (!"https".equalsIgnoreCase(parsed.getScheme())
+                        || !"github.com".equalsIgnoreCase(parsed.getHost())
+                        || !apkUrl.endsWith(".apk")) {
+                        throw new IllegalStateException("Invalid APK download URL");
+                    }
                 }
 
                 runOnUiThread(() -> {
