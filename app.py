@@ -1629,7 +1629,7 @@ def founder_receiving_accounts():
                 label=(request.form.get("label") or "").strip()
                 number=(request.form.get("account_number") or "").strip()
                 instructions=(request.form.get("instructions") or "").strip()[:500]
-                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\\u0600-\\u06FF +()._-]{4,50}",number):
+                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\u0600-\u06FF +()._-]{4,50}",number):
                     raise ValueError("راجع اسم وسيلة الدفع واسم المستفيد ورقم الحساب.")
                 database.execute("INSERT INTO receiving_accounts(provider,method_name,label,account_number,instructions,active,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)",
                                  (provider,method_name,label,number,instructions,now(),now()))
@@ -1658,7 +1658,7 @@ def founder_receiving_accounts():
                 label=(request.form.get("label") or "").strip()
                 number=(request.form.get("account_number") or "").strip()
                 instructions=(request.form.get("instructions") or "").strip()[:500]
-                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\\u0600-\\u06FF +()._-]{4,50}",number):
+                if provider not in providers or not 2<=len(method_name)<=80 or not 2<=len(label)<=80 or not re.fullmatch(r"[A-Za-z0-9\u0600-\u06FF +()._-]{4,50}",number):
                     raise ValueError("راجع اسم وسيلة الدفع واسم المستفيد ورقم الحساب.")
                 database.execute("UPDATE receiving_accounts SET provider=?,method_name=?,label=?,account_number=?,instructions=?,updated_at=? WHERE id=?",
                                  (provider,method_name,label,number,instructions,now(),account_id))
