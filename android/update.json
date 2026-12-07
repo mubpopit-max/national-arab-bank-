@@ -1,6 +1,6 @@
 {
-  "latestVersionCode": 9,
-  "latestVersionName": "1.3.4",
-  "mandatory": false,
-  "apkUrl": "https://github.com/mubpopit-max/national-arab-bank-/releases/download/android-release-v9/app-release.apk"
+  "latestVersionCode": 1,
+  "latestVersionName": "1.0.0",
+  "apkUrl": "https://github.com/mubpopit-max/national-arab-bank-/actions",
+  "mandatory": false
 }
