@@ -259,7 +259,6 @@ def init_db():
         if not current or not str(current["value"]).isdigit() or int(current["value"])<=0:
             conn.execute("INSERT INTO es_settings(key,value) VALUES(?, '5600') ON CONFLICT(key) DO UPDATE SET value='5600'",(key,))
     reconcile_wallet_balances()
-    seed_owner_assets()
     seed_game_catalog()
     seed_game_products()
 
@@ -2297,59 +2296,38 @@ def admin_protection_fund():
 @login_required
 @manager_dashboard_required
 def admin():
-    seed_owner_assets()
-    owner=db().execute("SELECT username,account_number FROM users WHERE role='founder' ORDER BY id LIMIT 1").fetchone()
-    owner_name=owner["username"] if owner else user()["username"]
-    owner_account=owner["account_number"] if owner else "—"
-    owner_urc=balance(owner_name,"URC")
-    owner_sdg=balance(owner_name,"SDG")
-    is_founder = user()["role"] == "founder"
-    manager_permissions = [x["permission"] for x in db().execute(
-        "SELECT permission FROM es_manager_permissions WHERE username=?",
-        (user()["username"],)
-    ).fetchall()] if user()["role"] == "manager" else []
+    is_founder=user()["role"]=="founder"
+    permissions=[x["permission"] for x in db().execute(
+      "SELECT permission FROM es_manager_permissions WHERE username=?",(user()["username"],)
+    ).fetchall()] if user()["role"]=="manager" else []
     stats={
-      "protection_sdg":int(db().execute("SELECT COALESCE(SUM(delta),0) n FROM es_ledger WHERE account='protection:fund' AND currency='SDG'").fetchone()["n"]),
-      "protection_urc":int(db().execute("SELECT COALESCE(SUM(delta),0) n FROM es_ledger WHERE account='protection:fund' AND currency='URC'").fetchone()["n"]),
-      "listings":db().execute("SELECT COUNT(*) n FROM es_listings WHERE status='PUBLISHED'").fetchone()["n"],
-      "escrow":db().execute("SELECT COALESCE(SUM(delta),0) n FROM es_ledger WHERE account='escrow:market'").fetchone()["n"],
-      "revenue":db().execute("SELECT COALESCE(SUM(delta),0) n FROM es_ledger WHERE account='protection:fund' AND currency='SDG'").fetchone()["n"],
-      "pending":db().execute("SELECT COUNT(*) n FROM es_payments WHERE status='PENDING'").fetchone()["n"],
-      "withdrawals":db().execute("SELECT COUNT(*) n FROM es_withdrawals WHERE status='PENDING'").fetchone()["n"],
-      "agents":db().execute("SELECT COUNT(*) n FROM es_agents WHERE status='APPROVED'").fetchone()["n"],
-      "topups":db().execute("SELECT COUNT(*) n FROM es_topup_orders WHERE status IN ('PAID','ASSIGNED','PROCESSING')").fetchone()["n"],
-      "funding":db().execute("SELECT COUNT(*) n FROM funding_requests WHERE status='PENDING'").fetchone()["n"],
-      "market_orders":db().execute("SELECT COUNT(*) n FROM es_market_orders WHERE status IN ('ESCROWED','DELIVERED','DISPUTED')").fetchone()["n"]
+      "games":db().execute("SELECT COUNT(*) n FROM es_games WHERE active=1").fetchone()["n"],
+      "products":db().execute("SELECT COUNT(*) n FROM es_products").fetchone()["n"],
+      "pending_orders":db().execute("SELECT COUNT(*) n FROM es_topup_orders WHERE status IN ('PENDING_PAYMENT','PAID','ASSIGNED','PROCESSING')").fetchone()["n"],
+      "pending_funding":db().execute("SELECT COUNT(*) n FROM funding_requests WHERE status='PENDING'").fetchone()["n"],
+      "available_codes":db().execute("SELECT COUNT(*) n FROM es_game_code_inventory WHERE status='AVAILABLE'").fetchone()["n"]
     }
-    body=render_template_string("""{% if is_founder %}<section class='hero'><div><span class='hero-kicker'>SUDAN DIGITAL FINANCE · OWNER</span><h1>مركز قيادة الإمبراطورية</h1><p>إدارة الأصول والخدمات والعمليات المالية.</p><span class='tag'>رقم حساب المالك: {{owner_account}}</span></div><div class='hero-character'><div class='metric'><small>الأصول الرقمية للمالك</small><strong>{{'{:,}'.format(owner_urc)}} URC</strong><small>الأصول النقدية: {{'{:,}'.format(owner_sdg)}} SDG</small></div></div></section>{% else %}<section class='hero'><div><span class='hero-kicker'>AUTHORIZED MANAGEMENT</span><h1>مركز إدارة الإمبراطورية</h1><p>تظهر هنا الوحدات التي منحك المالك صلاحية الوصول إليها فقط.</p></div></section>{% endif %}
-    <section class='panel'><h2>مؤشرات المنصة</h2><div class='grid'>
-    {% if is_founder or 'catalog' in manager_permissions %}<article class='panel'><small>الإعلانات النشطة</small><h2>{{stats['listings']}}</h2></article>{% endif %}
-    {% if is_founder or 'orders' in manager_permissions %}<article class='panel'><small>أموال صفقات السوق المحتجزة (SDG)</small><h2>{{'{:,}'.format(stats['escrow'])}}</h2></article><article class='panel'><small>طلبات الشحن قيد التنفيذ</small><h2>{{stats['topups']}}</h2></article>{% endif %}
-    {% if is_founder %}<article class='panel'><small>صندوق حماية المستخدمين (SDG)</small><h2>{{'{:,}'.format(stats['revenue'])}}</h2></article>{% endif %}{% if is_founder or 'payments' in manager_permissions %}<article class='panel'><small>طلبات الدفع المعلقة</small><h2>{{stats['pending']}}</h2></article>{% endif %}
-    {% if is_founder or 'withdrawals' in manager_permissions %}<article class='panel'><small>طلبات السحب المعلقة</small><h2>{{stats['withdrawals']}}</h2></article>{% endif %}
-    {% if is_founder or 'agents' in manager_permissions %}<article class='panel'><small>الوكلاء المعتمدون</small><h2>{{stats['agents']}}</h2></article>{% endif %}
-    </div></section>
-    {% if is_founder or 'payments' in manager_permissions or 'withdrawals' in manager_permissions or 'exchange' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>01 · العمليات المالية</span><h2>إدارة الأموال والمدفوعات</h2></div><div class='grid admin-links'>
-    {% if is_founder %}<a href='{{url_for('founder_panel')}}'><b>تغذية حسابات العملاء</b><small>{{stats['funding']}} طلب معلق</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_protection_fund')}}'><b>صندوق حماية المستخدمين</b><small>إيرادات وعمولات التطبيق — المالك فقط</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'payments' in manager_permissions %}<a href='{{url_for('empire.admin_payments')}}'><b>طلبات الدفع وشراء URC</b><small>{{stats['pending']}} طلب معلق</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'withdrawals' in manager_permissions %}<a href='{{url_for('empire.admin_withdrawals')}}'><b>طلبات السحب</b><small>{{stats['withdrawals']}} طلب معلق</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'exchange' in manager_permissions %}<a href='{{url_for('empire.admin_exchange')}}'><b>إدارة تحويل العملة</b><small>أسعار التحويل وأرصدة السيولة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}
-    {% if is_founder or 'orders' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>02 · تنفيذ الخدمات</span><h2>الطلبات والتسليم</h2></div><div class='grid admin-links'>
-    {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_topups')}}'><b>أكواد شحن الألعاب</b><small>{{stats['topups']}} طلب قيد التنفيذ</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_phone_topups')}}'><b>شحن رصيد الهاتف</b><small>طلبات زين وسوداني وMTN اليدوية</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_market_orders')}}'><b>طلبات المتجر والصفقات</b><small>{{stats['market_orders']}} صفقة مفتوحة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'orders' in manager_permissions %}<a href='{{url_for('empire.admin_disputes')}}'><b>النزاعات والشكاوى</b><small>مراجعة الحالات المفتوحة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}
-    {% if is_founder or 'products' in manager_permissions or 'catalog' in manager_permissions or 'agents' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>03 · المنتجات والشركاء</span><h2>إدارة الكتالوج والوكلاء</h2></div><div class='grid admin-links'>
-    {% if is_founder or 'products' in manager_permissions %}<a href='{{url_for('empire.admin_games')}}'><b>إدارة الألعاب</b><small>إضافة الألعاب وتعديلها وتفعيلها وإيقافها</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_products')}}'><b>باقات الألعاب والأسعار</b><small>إضافة الباقات وتعديل الأسعار والتكلفة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'catalog' in manager_permissions %}<a href='{{url_for('empire.admin_listings')}}'><b>السوق والإعلانات</b><small>المنتجات والحسابات المعروضة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'agents' in manager_permissions %}<a href='{{url_for('empire.admin_agents')}}'><b>إدارة الوكلاء</b><small>الاعتماد والعمولات والخدمات</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}
-    {% if is_founder or 'settings' in manager_permissions or 'audit' in manager_permissions %}<section class='admin-section'><div class='admin-section-head'><span>04 · التحكم والرقابة</span><h2>الإعدادات وسجل النظام</h2></div><div class='grid admin-links'>
-    {% if is_founder or 'settings' in manager_permissions %}<a href='{{url_for('empire.admin_settings')}}'><b>إعدادات المنصة</b><small>الأسعار وسياسات التشغيل</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder or 'audit' in manager_permissions %}<a href='{{url_for('empire.admin_audit')}}'><b>سجل التدقيق</b><small>تتبع إجراءات الإدارة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
-    {% if is_founder %}<a href='{{url_for('empire.admin_managers')}}'><b>المدير العام</b><small>إنشاء حساب وتحديد صلاحياته</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_code_inventory')}}'><b>مخزون أكواد الألعاب</b><small>إضافة الأكواد ومتابعة المتاح والمستخدم</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_ice_codes')}}'><b>أكواد آيس ستوري</b><small>إنشاء أكواد العملاء ونقاط الولاء</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_identity')}}'><b>توثيق حسابات العملاء</b><small>مراجعة البريد والهاتف واعتماد العلامة ✓</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('founder_receiving_accounts')}}'><b>🏦 حسابات الدفع والتحويل الخارجي</b><small>إضافة · تعديل · حذف · إيقاف — فوري · بنكك · برافو</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}</div></section>{% endif %}""",stats=stats,owner_account=owner_account,owner_urc=owner_urc,owner_sdg=owner_sdg,
-      is_founder=is_founder,manager_permissions=manager_permissions)
-    dashboard_title="لوحة المدير العام" if user()["role"]=="manager" else "لوحة المالك"
-    return page(dashboard_title,body,manager_permissions=manager_permissions,is_founder=is_founder)
+    body=render_template_string("""<section class='hero'><div><span class='hero-kicker'>PRO MASTER · OWNER CONTROL</span><h1>لوحة إدارة برو ماستر</h1><p>إدارة متجر شحن الألعاب والباقات وطلبات العملاء ومخزون الأكواد.</p></div></section>
+      <section class='panel'><h2>ملخص المتجر</h2><div class='grid'>
+      <article class='panel'><small>الألعاب النشطة</small><h2>{{stats['games']}}</h2></article>
+      <article class='panel'><small>الباقات المسجلة</small><h2>{{stats['products']}}</h2></article>
+      <article class='panel'><small>الطلبات المفتوحة</small><h2>{{stats['pending_orders']}}</h2></article>
+      <article class='panel'><small>أكواد متاحة بالمخزون</small><h2>{{stats['available_codes']}}</h2></article>
+      </div></section>
+      <section class='admin-section'><div class='admin-section-head'><span>01 · الكتالوج</span><h2>الألعاب والباقات</h2></div><div class='grid admin-links'>
+      {% if is_founder or 'products' in permissions %}<a href='{{url_for('empire.admin_games')}}'><b>إدارة الألعاب</b><small>إضافة وتعديل وتفعيل وإيقاف الألعاب</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('empire.admin_products')}}'><b>باقات الشحن والأسعار</b><small>إضافة الباقات وتحديد سعر البيع وتكلفة المورد</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      {% if is_founder %}<a href='{{url_for('empire.admin_code_inventory')}}'><b>مخزون أكواد الشحن</b><small>{{stats['available_codes']}} كود متاح — الأكواد مشفرة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      </div></section>
+      <section class='admin-section'><div class='admin-section-head'><span>02 · الطلبات</span><h2>مراجعة وتنفيذ الطلبات</h2></div><div class='grid admin-links'>
+      {% if is_founder or 'orders' in permissions %}<a href='{{url_for('empire.admin_topups')}}'><b>طلبات شحن الألعاب</b><small>{{stats['pending_orders']}} طلب مفتوح</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      {% if is_founder %}<a href='{{url_for('founder_panel')}}'><b>مراجعة إثباتات الدفع</b><small>{{stats['pending_funding']}} طلب إيداع ينتظر المراجعة</small><span class='admin-open'>فتح القسم ←</span></a><a href='{{url_for('founder_receiving_accounts')}}'><b>وسائل الدفع وحسابات الاستقبال</b><small>إضافة وتعديل وإيقاف حسابات التحويل وتعليمات الدفع</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      </div></section>
+      {% if is_founder or 'settings' in permissions or 'audit' in permissions %}<section class='admin-section'><div class='admin-section-head'><span>03 · إدارة الوصول</span><h2>الإعدادات والموظفون</h2></div><div class='grid admin-links'>
+      {% if is_founder %}<a href='{{url_for('empire.admin_managers')}}'><b>المديرون والموظفون</b><small>إنشاء حسابات وتحديد الصلاحيات</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      {% if is_founder or 'settings' in permissions %}<a href='{{url_for('empire.admin_settings')}}'><b>إعدادات المتجر</b><small>إعدادات تشغيل الخدمات</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      {% if is_founder or 'audit' in permissions %}<a href='{{url_for('empire.admin_audit')}}'><b>سجل التدقيق</b><small>متابعة إجراءات الإدارة</small><span class='admin-open'>فتح القسم ←</span></a>{% endif %}
+      </div></section>{% endif %}""",stats=stats,is_founder=is_founder,permissions=permissions)
+    return page("لوحة إدارة PRO MASTER",body,is_founder=is_founder,manager_permissions=permissions)
 
 @empire_bp.route("/admin/agents",methods=["GET","POST"])
 @login_required
